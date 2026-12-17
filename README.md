@@ -36,8 +36,6 @@ Download the JAR that matches your Minecraft version from the [Releases page](ht
 >
 > 🆕 We're also working on a version for **Minecraft 26.4**. Thanks for your patience!
 
-> ⚠️ **26.3 users:** Download the `-Fix.jar` build to avoid a Radio keyboard-registration crash during startup.
-
 ## 🧰 Installation
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version.
