@@ -52,11 +52,11 @@ Find the build for your exact Minecraft version on the [GitHub releases page](ht
 | Minecraft | Java | Fabric Loader minimum | Build filename |
 | --- | --- | --- | --- |
 | 1.21.11 | 21+ | 0.17.3 | `SpotifyCraft-1.21.11.jar` |
-| 26.1 | 25+ | 0.17.3 | `SpotifyCraft-Ribbon-26.1.jar` |
-| 26.1.1 | 25+ | 0.17.3 | `SpotifyCraft-Ribbon-26.1.1.jar` |
-| 26.1.2 | 25+ | 0.19.3 | `SpotifyCraft-Ribbon-26.1.2.jar` |
-| 26.2 | 25+ | 0.17.3 | `SpotifyCraft-Ribbon-26.2.jar` |
-| 26.3 | 25+ | 0.17.3 | `SpotifyCraft-Ribbon-26.3-Fix.jar` |
+| 26.1 | 25+ | 0.17.3 | `SpotifyCraft-26.1.jar` |
+| 26.1.1 | 25+ | 0.17.3 | `SpotifyCraft-26.1.1.jar` |
+| 26.1.2 | 25+ | 0.19.3 | `SpotifyCraft-26.1.2.jar` |
+| 26.2 | 25+ | 0.17.3 | `SpotifyCraft-26.2.jar` |
+| 26.3 | 25+ | 0.17.3 | `SpotifyCraft-26.3.jar` |
 
 All builds require **Fabric API** for the matching Minecraft version. **26.1.2** requires Fabric API **0.154.2+26.1.2** or newer for that version.
 
