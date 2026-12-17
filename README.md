@@ -78,6 +78,8 @@ Lyrics are provided by [LRCLIB](https://lrclib.net/). Synced lyrics are only ava
 
 SpotifyCraft is listed under the [MIT Licence](LICENSE). The bundled radio player is based on AnonBOTpl's Fabric Radio Mod.
 
-SpotifyCraft is an unofficial fan project and is not affiliated with, endorsed by or sponsored by Spotify AB, Mojang or Microsoft. All trademarks belong to their respective owners.
+SpotifyCraft is an unofficial fan project and is not affiliated with, endorsed by or sponsored by Spotify AB, Mojang or Microsoft. All trademarks belong to their respective owners. 
+
+Minus The Capitalists Who Originally Made The Source Code Who Ask You To Pay More For Other Features
 
 **💚 Enjoy the music, and happy crafting!**
