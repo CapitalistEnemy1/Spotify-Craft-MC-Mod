@@ -8,7 +8,7 @@ SpotifyCraft is a free, client-side Fabric mod. Play a song, press **`J`** and c
 
 ## Features
 
-### The Ribbon dashboard
+### The New Re-Designed dashboard
 
 The 26.x dashboard puts navigation on the left, your settings in the middle and **Now Playing** on the right. Open Radio or adjust a setting while keeping your song and playback controls in view.
 
