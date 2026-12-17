@@ -60,9 +60,9 @@ Change keybinds in **Options → Controls → Key Binds**.
 ## 🎧 Supported services
 
 - **Spotify** – Free and Premium accounts. Web API playback controls require Premium.
-- **Apple Music** – Supported through local media; track progress and lyric matching may vary.
+- **Apple Music** – Still In Development 
 - **Internet Radio** – Available in 26.x builds and works independently of Spotify.
-- **YouTube Music** – Currently not working.
+- **YouTube Music** – Currently not working/Still In Development.
 
 Lyrics are provided by [LRCLIB](https://lrclib.net/). Synced lyrics are only available when a matching timed entry exists.
 
