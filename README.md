@@ -73,13 +73,6 @@ Lyrics are provided by [LRCLIB](https://lrclib.net/). Synced lyrics are only ava
 - [Radio Browser](https://www.radio-browser.info/)
 - [Report bugs or request features](https://github.com/CapitalistEnemy1/Spotify-Craft-/issues)
 
-## 📜 Licence & disclaimer
-
-SpotifyCraft is listed under the [MIT Licence](LICENSE). The bundled radio player is based on AnonBOTpl's Fabric Radio Mod.
-
-SpotifyCraft is an unofficial fan project and is not affiliated with, endorsed by or sponsored by Spotify AB, Mojang or Microsoft. All trademarks belong to their respective owners.
-
-
 ## Virus check
 
 You can inspect the code here and build your own JAR. Scan the exact file you plan to install. A report for another build does not verify your copy.
@@ -89,8 +82,12 @@ You can inspect the code here and build your own JAR. Scan the exact file you pl
 
 <img width="1829" height="145" alt="no-malware-bat2" src="https://github.com/user-attachments/assets/b54187ac-62de-4c4d-87f8-0b831beb5ef3" />
 
-## Credits
 
-The Fabric metadata lists MIT. See [Notices](NOTICES.md) for attribution and bundled components. SpotifyCraft is an unofficial project with no affiliation to Spotify, Mojang or Microsoft.
+## 📜 Licence & disclaimer
+
+SpotifyCraft is listed under the [MIT Licence](LICENSE). The bundled radio player is based on AnonBOTpl's Fabric Radio Mod.
+
+SpotifyCraft is an unofficial fan project and is not affiliated with, endorsed by or sponsored by Spotify AB, Mojang or Microsoft. All trademarks belong to their respective owners.
+
 
 **💚 Enjoy the music, and happy crafting!**
