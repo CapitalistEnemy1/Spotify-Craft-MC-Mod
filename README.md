@@ -27,6 +27,11 @@ These sources were recovered from the V9 binaries. Some generated variable names
 
 You can inspect the code here and build your own JAR. Scan the exact file you plan to install. A report for another build does not verify your copy.
 
+<img width="1833" height="151" alt="non-malware-proof" src="https://github.com/user-attachments/assets/5d9c2e1e-09c2-4daa-8b2a-0e0d886854ca" />
+
+
+<img width="1829" height="145" alt="no-malware-bat2" src="https://github.com/user-attachments/assets/b54187ac-62de-4c4d-87f8-0b831beb5ef3" />
+
 ## Credits
 
 The Fabric metadata lists MIT. See [Notices](NOTICES.md) for attribution and bundled components. SpotifyCraft is an unofficial project with no affiliation to Spotify, Mojang or Microsoft.
