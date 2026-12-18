@@ -1,69 +1,75 @@
 name: Build SpotifyCraft
-
 on:
   push:
-    branches: [main, master]
+    branches: ['**']
   pull_request:
-    branches: [main, master]
   workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
 
 jobs:
   build:
-    name: Build Mod
+    name: Minecraft ${{ matrix.mc }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['1.21.11', '26.1', '26.1.1', '26.1.2', '26.2', '26.3', '26.4']
+    env:
+      MC: ${{ matrix.mc }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
         with:
-          java-version: '21'
-          distribution: 'temurin'
-          cache: gradle
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+          persist-credentials: false
+      - uses: actions/setup-java@v4
         with:
-          gradle-version: '8.12'
-
-      - name: Grant execute permission for gradlew
-        run: chmod +x ./decompiled/all\ files/Spotify\ Craft/Version\ 3.5.0/build/gradlew
-
-      - name: Build with Gradle
-        working-directory: ./decompiled/all\ files/Spotify\ Craft/Version\ 3.5.0/build
-        run: ./gradlew build --no-daemon
-
-      - name: Upload JAR artifact
+          distribution: temurin
+          java-version: '25'
+      - name: Prepare Minecraft and Fabric
+        run: python3 ci/prepare.py "$MC"
+      - name: Compile and package
+        run: bash ./gradlew --no-daemon --stacktrace "-Pmc=$MC" build
+      - name: Verify mod contents
+        run: python3 ci/verify.py "$MC"
+      - name: Upload playable JAR
         uses: actions/upload-artifact@v4
         with:
-          name: spotify-craft-jar
-          path: decompiled/all\ files/Spotify\ Craft/Version\ 3.5.0/build/build/libs/*.jar
-          retention-days: 7
+          name: SpotifyCraft-Ribbon-${{ matrix.mc }}
+          path: ${{ matrix.mc }}/build/libs/SpotifyCraft-Ribbon-${{ matrix.mc }}.jar
+          if-no-files-found: error
+          compression-level: 0
 
-  # Release job - triggers on version tags
   release:
-    name: Create Release
-    runs-on: ubuntu-latest
+    name: Attach all seven JARs to the published release
+    if: github.event_name == 'release'
     needs: build
-    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
-
     steps:
-      - name: Download JAR artifact
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          name: spotify-craft-jar
-          path: artifacts/
-
-      - name: Create Release
-        uses: softprops/action-gh-release@v1
-        with:
-          files: artifacts/*.jar
-          generate_release_notes: true
+          pattern: SpotifyCraft-Ribbon-*
+          merge-multiple: true
+          path: jars
+      - name: Upload JARs and checksums
+        working-directory: jars
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          files=()
+          for mc in 1.21.11 26.1 26.1.1 26.1.2 26.2 26.3 26.4; do
+            file="SpotifyCraft-Ribbon-$mc.jar"
+            test -s "$file"
+            files+=("$file")
+          done
+          sha256sum "${files[@]}" > SHA256SUMS.txt
+          gh release upload "$TAG" "${files[@]}" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY"
+

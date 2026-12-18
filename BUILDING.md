@@ -2,15 +2,29 @@
 
 Use a JDK 25 installation and the included Gradle 9.8.2 wrapper. Run commands from the repository root. Use ./gradlew instead of .\gradlew.bat on macOS and Linux. The first run downloads Gradle unless it is already cached.
 
+## GitHub Actions
+
+[Build SpotifyCraft](.github/workflows/build.yml) runs on branch pushes, pull requests, manual runs and published releases. Each Minecraft version builds separately. A failure in one version leaves the other builds running.
+
+To build on demand, choose **Actions → Build SpotifyCraft → Run workflow** on GitHub. Choose the branch and run it. Each successful job provides one ZIP containing the matching JAR.
+
+For public downloads, publish a GitHub Release from a tag containing this workflow. After all seven jobs succeed, the release job attaches the seven raw JARs and SHA256SUMS.txt to that release. It never creates a release or replaces existing assets. Use a new tag for a new build. The release job alone gets write access. No personal token is required.
+
 ## Choose a version
 
+On a fresh checkout with Python 3.11+ and JDK 25, run the following from the repository root. Use python3 on Linux or macOS.
+
+    python ci/prepare.py 26.4
     .\gradlew.bat -Pmc=26.4 build
+    python ci/verify.py 26.4
+
+The preparation step downloads Mojang client files and libraries, Fabric dependencies and Mod Menu where needed. It remaps 1.21.11 to intermediary names with Tiny Remapper. The script uses the same 26.1.2 compile target for 26.1 and 26.1.1 as the original recovery build. It refuses to overwrite existing deps directories. Reuse those inputs for later builds by skipping preparation.
 
 Only that project is configured. Replace 26.4 with any version folder name. The output is 26.4/build/libs/SpotifyCraft-Ribbon-26.4.jar. With all dependencies installed, build every version with .\gradlew.bat build.
 
-## Supply dependencies
+## Supply dependencies manually
 
-This recovered build uses the Java plugin and requires local game files. It does not download Minecraft or remap source names. For a clean machine, create the following paths inside the chosen version directory.
+This recovered build uses the Java plugin and requires local game files. It does not download Minecraft or remap source names. To skip the preparation script, create the following paths inside the chosen version directory.
 
 | Path | Contents |
 | --- | --- |
