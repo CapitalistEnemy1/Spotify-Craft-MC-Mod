@@ -1,0 +1,90 @@
+import java.lang.classfile.*
+import java.lang.classfile.attribute.*
+import java.lang.classfile.ClassFile
+import java.util.zip.ZipFile
+
+
+def mc = project.name
+def legacy = mc == '1.21.11'
+def target = mc in ['26.1','26.1.1'] ? '26.1.2' : mc
+def home = System.getProperty('user.home')
+def cache = file("$home/.gradle/caches")
+def modules = "$cache/modules-2/files-2.1"
+def modrinth = providers.gradleProperty('modrinthDir').getOrElse("$home/AppData/Roaming/ModrinthApp")
+sourceSets.main.resources.srcDir rootProject.file('shared/resources')
+if (!file('deps/minecraft.jar').exists() && !file(modrinth).isDirectory()) {
+ throw new GradleException("Provide $mc/deps as explained in README.md or set -PmodrinthDir")
+}
+def manual = file('deps/minecraft.jar').exists()
+def game = manual ? file('deps/minecraft.jar') : legacy ?
+ fileTree("$cache/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-intermediary"){include "**/*1.21.11*.jar"}.files.sort().last() :
+ fileTree("$modrinth/meta/versions"){include "$target-0.*/**/*.jar"}.files.sort().last()
+def api = manual ? file('deps/fabric-api.jar') : mc == '26.3' ?
+ fileTree("$modules/net.fabricmc.fabric-api/fabric-api/0.162.0+26.3"){include "**/fabric-api-0.162.0+26.3.jar"}.singleFile :
+ fileTree("$modrinth/profiles"){include "*/mods/fabric-api-*+${target}*.jar"}.files.sort{it.name}.last()
+def extractApi = tasks.register('extractApi',Sync){
+ from zipTree(api)
+ include 'META-INF/jars/*.jar'
+ into layout.buildDirectory.dir('api')
+}
+// Apply the mod's access widener only on the compiler classpath.
+def aw = file('src/main/resources/neonlyrics.accesswidener')
+def widened = layout.buildDirectory.dir('widened')
+def widen = tasks.register('widenMinecraft'){
+ inputs.files(game,aw)
+ outputs.dir(widened)
+ doLast {
+  def cf = ClassFile.of()
+  new ZipFile(game).withCloseable { zip ->
+   aw.readLines().findAll{it.startsWith('accessible')}.collect{it.tokenize()}.groupBy{it[2]}.each { owner, rules ->
+    def path = owner+'.class'
+    def model = cf.parse(zip.getInputStream(zip.getEntry(path)).bytes)
+    def result = cf.transformClass(model, { builder, element ->
+     if(element instanceof MethodModel && rules.any{it[1]=='method' && element.methodName().stringValue()==it[3] && element.methodType().stringValue()==it[4]}){
+      builder.transformMethod(element, { mb, e ->
+       if(e instanceof AccessFlags) mb.withFlags((e.flagsMask() & ~6) | 1)
+       else mb.with(e)
+      } as MethodTransform)
+     } else if(element instanceof FieldModel && rules.any{it[1]=='field' && element.fieldName().stringValue()==it[3] && element.fieldType().stringValue()==it[4]}){
+      builder.transformField(element, { fb, e ->
+       if(e instanceof AccessFlags) fb.withFlags((e.flagsMask() & ~6) | 1)
+       else fb.with(e)
+      } as FieldTransform)
+     } else builder.with(element)
+    } as ClassTransform)
+    def out = widened.get().file(path).asFile
+    out.parentFile.mkdirs()
+    out.bytes=result
+   }
+  }
+ }
+}
+dependencies {
+ compileOnly files(widened,game)
+ compileOnly fileTree(layout.buildDirectory.dir('api')){include '**/*.jar'}
+ compileOnly fileTree(rootProject.file('shared/resources/META-INF/jars'))
+ if(manual) compileOnly fileTree('deps/libs'){include '*.jar'}
+ else {
+  compileOnly files(fileTree("$modrinth/profiles"){include "*/mods/modmenu-${legacy?'17':'18'}*.jar"}.files.sort().last())
+  compileOnly fileTree(modules){
+   include 'net.fabricmc/fabric-loader/0.20.1/**/*.jar','net.fabricmc/sponge-mixin/0.17.2*/**/*.jar','org.ow2.asm/*/9.10.1/**/*.jar'
+   exclude '**/*-sources.jar','**/*-javadoc.jar'
+  }
+  compileOnly fileTree("$modrinth/meta/libraries"){
+   include 'com/google/code/gson/gson/2.15.0/*.jar','com/google/guava/**/*.jar','com/mojang/**/*.jar','org/joml/**/*.jar','org/lwjgl/*/3.4.1/*.jar','org/slf4j/**/*.jar','it/unimi/**/*.jar','org/apache/**/*.jar','io/netty/**/*.jar','org/jetbrains/**/*.jar'
+   exclude '**/*natives*.jar'
+  }
+ }
+}
+compileJava {
+ dependsOn extractApi,widen
+ options.encoding='UTF-8'
+ options.release=legacy ? 21 : 25
+ options.incremental=false
+ options.fork=true
+ options.compilerArgs += ['-XDcompilePolicy=simple','-proc:none','-Xmaxerrs','1000','-Xdiags:compact']
+}
+jar {
+ archiveFileName="SpotifyCraft-Ribbon-${mc}.jar"
+ manifest { from 'original.mf' }
+}

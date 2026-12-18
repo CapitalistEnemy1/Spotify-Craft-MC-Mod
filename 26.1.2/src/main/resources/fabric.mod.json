@@ -1,0 +1,38 @@
+{
+    "schemaVersion": 1,
+    "id": "neonlyrics",
+    "version": "2.1.0+mc26.1.2",
+    "name": "SpotifyCraft",
+    "description": "Spotify-Lyrics in 3D im Himmel, 15 Himmel mit Wetter, Leiste oben und Glas-Hotbar. Client-only. Now with bundled internet radio support.",
+    "authors": [
+        "TechnoRat_96",
+        "TechnoRat_96"
+    ],
+    "license": "MIT",
+    "icon": "assets/neonlyrics/icon.png",
+    "environment": "client",
+    "entrypoints": {
+        "client": [
+            "dev.neonlyrics.NeonLyrics",
+            "net.anonbot.radiomod.RadioModClient"
+        ],
+        "modmenu": [
+            "net.anonbot.radiomod.RadioModMenuApi"
+        ]
+    },
+    "depends": {
+        "fabricloader": ">=0.19.3",
+        "minecraft": "26.1.2",
+        "java": ">=25",
+        "fabric-api": ">=0.154.2+26.1.2"
+    },
+    "accessWidener": "neonlyrics.accesswidener",
+    "mixins": [
+        "neonlyrics.mixins.json"
+    ],
+    "jars": [
+        { "file": "META-INF/jars/jlayer-1.0.1.4.jar" },
+        { "file": "META-INF/jars/mp3spi-1.9.5.4.jar" },
+        { "file": "META-INF/jars/tritonus-share-0.3.7.4.jar" }
+    ]
+}

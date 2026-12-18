@@ -1,0 +1,5 @@
+rootProject.name = 'SpotifyCraft-V9'
+def versions = ['1.21.11', '26.1', '26.1.1', '26.1.2', '26.2', '26.3', '26.4']
+def selected = providers.gradleProperty('mc').orNull
+if (selected && !versions.contains(selected)) throw new GradleException("Unknown Minecraft version $selected")
+(selected ? [selected] : versions).each { include it }
