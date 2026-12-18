@@ -1,4 +1,4 @@
-# 🎵 SpotifyCraft
+# 🎵 SpotifyCraft - Ribbon
 
 **Bring your music into Minecraft!** Display lyrics in the sky, control your music, customise your HUD and listen to internet radio without leaving the game.
 
