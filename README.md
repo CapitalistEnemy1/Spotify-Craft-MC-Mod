@@ -33,7 +33,7 @@ Download the JAR that matches your Minecraft version from the [Releases page](ht
 
 **All versions require Fabric API** for the matching Minecraft version. Minecraft 26.1.2 requires Fabric API `0.154.2+26.1.2` or newer for that version.
 
-> 🚧 **Version updates:** 26.3 Currently Doesnt Work It Has Constant Crashes Our Team Is Working On A Fix Currently🚧
+> 🚧 **Version updates:** 26.3 Currently Doesnt Work It Has Constant Crashes Our Team Is Working On A Fix Currently 🚧
 
 ## 🧰 Installation
 
