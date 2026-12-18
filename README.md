@@ -1,4 +1,4 @@
-# SpotifyCraft V9
+# SpotifyCraft 
 
 SpotifyCraft is a free, client-side Fabric mod. Follow synced lyrics in the Minecraft sky, control playback from your keyboard and switch to internet radio. Press **J** to open the dashboard.
 
