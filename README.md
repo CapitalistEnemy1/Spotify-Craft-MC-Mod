@@ -18,6 +18,7 @@ SpotifyCraft is a **free, client-side Fabric mod**. Press **`J`** to open the da
 - ⚙️ **Settings Import/Export** – Back up and transfer your settings (26.x builds).
 
 ## 📦 Minecraft versions
+**V5 Is A Pre-Release It Is A BETA Build Of V5 We Still Have A Lot Of Stuff We Want To Bring You In The Full Release Of V5 Which We Are Working On Currenetly**
 
 Download the JAR that matches your Minecraft version from the [Releases page](https://github.com/CapitalistEnemy1/Spotify-Craft-/releases).
 
@@ -32,9 +33,8 @@ Download the JAR that matches your Minecraft version from the [Releases page](ht
 
 **All versions require Fabric API** for the matching Minecraft version. Minecraft 26.1.2 requires Fabric API `0.154.2+26.1.2` or newer for that version.
 
-> 🚧 **Version updates:** Minecraft **1.21.11 is currently our most popular version**, but it does not have all the newer features found in the 26.x builds yet. We're working to bring more features to 1.21.11.
+> 🚧 **Version updates:** Minecraft **26.3 is currently broken and unstable its constantly crashes so this version has not been released so we can fix hoping to get a fix on it soon** 🚧 
 >
-> 🆕 We're also working on a version for **Minecraft 26.4**. Thanks for your patience!
 
 ## 🧰 Installation
 
