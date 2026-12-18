@@ -29,12 +29,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
-      - name: Prepare Minecraft and Fabric
-        run: python3 ci/prepare.py "$MC"
-      - name: Compile and package
-        run: bash ./gradlew --no-daemon --stacktrace "-Pmc=$MC" build
-      - name: Verify mod contents
-        run: python3 ci/verify.py "$MC"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare, compile, check and verify release JAR
+        run: bash ./gradlew --no-daemon --stacktrace "-Pmc=$MC" clean build
       - name: Upload playable JAR
         uses: actions/upload-artifact@v4
         with:

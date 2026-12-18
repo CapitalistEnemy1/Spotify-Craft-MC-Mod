@@ -12,10 +12,14 @@ def cache = file("$home/.gradle/caches")
 def modules = "$cache/modules-2/files-2.1"
 def modrinth = providers.gradleProperty('modrinthDir').getOrElse("$home/AppData/Roaming/ModrinthApp")
 sourceSets.main.resources.srcDir rootProject.file('shared/resources')
-if (!file('deps/minecraft.jar').exists() && !file(modrinth).isDirectory()) {
- throw new GradleException("Provide $mc/deps as explained in README.md or set -PmodrinthDir")
+// Only search a launcher installation when the caller explicitly requests it.
+def manual = file('deps/minecraft.jar').exists() || !providers.gradleProperty('modrinthDir').isPresent()
+def python = providers.gradleProperty('python').getOrElse(System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3')
+def prepareInputs = tasks.register('prepareInputs', Exec) {
+ workingDir rootDir
+ commandLine python, 'ci/prepare.py', mc
+ onlyIf { manual && !file('deps/minecraft.jar').exists() }
 }
-def manual = file('deps/minecraft.jar').exists()
 def game = manual ? file('deps/minecraft.jar') : legacy ?
  fileTree("$cache/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-intermediary"){include "**/*1.21.11*.jar"}.files.sort().last() :
  fileTree("$modrinth/meta/versions"){include "$target-0.*/**/*.jar"}.files.sort().last()
@@ -23,6 +27,7 @@ def api = manual ? file('deps/fabric-api.jar') : mc == '26.3' ?
  fileTree("$modules/net.fabricmc.fabric-api/fabric-api/0.162.0+26.3"){include "**/fabric-api-0.162.0+26.3.jar"}.singleFile :
  fileTree("$modrinth/profiles"){include "*/mods/fabric-api-*+${target}*.jar"}.files.sort{it.name}.last()
 def extractApi = tasks.register('extractApi',Sync){
+ dependsOn prepareInputs
  from zipTree(api)
  include 'META-INF/jars/*.jar'
  into layout.buildDirectory.dir('api')
@@ -31,6 +36,7 @@ def extractApi = tasks.register('extractApi',Sync){
 def aw = file('src/main/resources/neonlyrics.accesswidener')
 def widened = layout.buildDirectory.dir('widened')
 def widen = tasks.register('widenMinecraft'){
+ dependsOn prepareInputs
  inputs.files(game,aw)
  outputs.dir(widened)
  doLast {
@@ -85,6 +91,13 @@ compileJava {
  options.compilerArgs += ['-XDcompilePolicy=simple','-proc:none','-Xmaxerrs','1000','-Xdiags:compact']
 }
 jar {
+ dependsOn check
  archiveFileName="SpotifyCraft-Ribbon-${mc}.jar"
  manifest { from 'original.mf' }
 }
+def verifyMod = tasks.register('verifyMod', Exec) {
+ dependsOn jar
+ workingDir rootDir
+ commandLine python, 'ci/verify.py', mc
+}
+tasks.named('build') { dependsOn verifyMod }

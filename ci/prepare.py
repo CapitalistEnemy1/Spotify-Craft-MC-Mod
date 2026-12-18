@@ -96,7 +96,7 @@ def prepare(version):
         libraries = [item["downloads"]["artifact"] for item in info["libraries"]
                      if item["name"].startswith(("com.google.", "com.mojang:", "org.joml:",
                                                  "org.slf4j:", "it.unimi.dsi:", "org.apache.",
-                                                 "io.netty:", "org.jetbrains:"))
+                                                 "io.netty:", "org.jetbrains:", "org.jspecify:"))
                      and "artifact" in item.get("downloads", {})
                      and "native" not in item["name"]]
 
@@ -117,8 +117,10 @@ def prepare(version):
         if version == "1.21.11":
             remap(client, libs, game)
         else:
-            maven("https://maven.terraformersmc.com/releases", "com.terraformersmc",
-                  "modmenu", "18.0.1", libs / "modmenu.jar")
+            # Modrinth hosts the same pinned bytes without the Maven host's HTTP 403.
+            (libs / "modmenu.jar").write_bytes(fetch(
+                "https://cdn.modrinth.com/data/mOgUt4GM/versions/9PxiZuDD/modmenu-18.0.1.jar",
+                CHECKS["modmenu-18.0.1.jar"]))
             game.write_bytes(client)
         deps.rename(project / "deps")
 

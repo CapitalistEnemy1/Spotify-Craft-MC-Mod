@@ -6,6 +6,17 @@ SpotifyCraft is a **free, client-side Fabric mod**. Press **`J`** to open the da
 
 [⬇️ Downloads](https://github.com/CapitalistEnemy1/Spotify-Craft-/releases) · [🧰 Installation](#-installation) · [⌨️ Keybinds](#-default-keybinds) · [🐛 Report an issue](https://github.com/CapitalistEnemy1/Spotify-Craft-/issues)
 
+## Build from source
+
+Use JDK 25 and Python 3.11 or newer. Run the wrapper from this folder to prepare dependencies, compile and verify the JAR.
+
+| Platform | Build for Minecraft 26.1.2 |
+| --- | --- |
+| Windows PowerShell | `.\gradlew.bat "-Pmc=26.1.2" clean build` |
+| Linux or macOS | `bash ./gradlew -Pmc=26.1.2 clean build` |
+
+Find the finished file in `26.1.2/build/libs/`. Omit the `-Pmc` argument to build all seven versions. See [BUILDING.md](BUILDING.md) for setup and GitHub Actions.
+
 ## ✨ Features
 
 - 🎤 **Sky Lyrics** – Display synced lyrics above your Minecraft world. Customise their font, size, colour, glow and animation.

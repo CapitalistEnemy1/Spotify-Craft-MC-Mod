@@ -1,5 +1,6 @@
 """Reject incomplete or incorrectly packaged release artifacts."""
 import json
+import hashlib
 import sys
 import zipfile
 from pathlib import Path
@@ -18,7 +19,15 @@ def verify(version):
         mod = json.loads(metadata)
         required = {mod["accessWidener"], mod["icon"], "neonlyrics.mixins.json"}
         required.update(item["file"] for item in mod["jars"])
-        required.update(entry.replace(".", "/") + ".class" for entry in mod["entrypoints"]["client"])
+        if mod["depends"]["minecraft"] != version:
+            raise ValueError("Minecraft target does not match the selected project")
+        for entries in mod["entrypoints"].values():
+            required.update(entry.replace(".", "/") + ".class" for entry in entries)
+        for item in mod["jars"]:
+            path = item["file"]
+            original = Path("shared/resources") / path
+            if hashlib.sha256(jar.read(path)).digest() != hashlib.sha256(original.read_bytes()).digest():
+                raise ValueError(f"Changed bundled dependency: {path}")
         if required - names:
             raise ValueError(f"Missing files: {required - names}")
         if any(n.startswith(("net/minecraft/", "com/mojang/")) for n in names):
