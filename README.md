@@ -79,8 +79,6 @@ SpotifyCraft is listed under the [MIT Licence](LICENSE). The bundled radio playe
 
 SpotifyCraft is an unofficial fan project and is not affiliated with, endorsed by or sponsored by Spotify AB, Mojang or Microsoft. All trademarks belong to their respective owners.
 
-**💚 Enjoy the music, and happy crafting!**
-
 
 ## Virus check
 
@@ -94,3 +92,5 @@ You can inspect the code here and build your own JAR. Scan the exact file you pl
 ## Credits
 
 The Fabric metadata lists MIT. See [Notices](NOTICES.md) for attribution and bundled components. SpotifyCraft is an unofficial project with no affiliation to Spotify, Mojang or Microsoft.
+
+**💚 Enjoy the music, and happy crafting!**
