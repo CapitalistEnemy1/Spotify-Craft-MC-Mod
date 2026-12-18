@@ -29,6 +29,7 @@ Download the JAR that matches your Minecraft version from the [Releases page](ht
 | 26.1.2 | 25+ | 0.19.3 | `SpotifyCraft-26.1.2.jar` |
 | 26.2 | 25+ | 0.17.3 | `SpotifyCraft-26.2.jar` |
 | 26.3 | 25+ | 0.17.3 | `SpotifyCraft-26.3.jar` |
+| 26.4 | 25+ | 0.17.3 | `SpotifyCraft-26.4.jar` |
 
 **All versions require Fabric API** for the matching Minecraft version. Minecraft 26.1.2 requires Fabric API `0.154.2+26.1.2` or newer for that version.
 
