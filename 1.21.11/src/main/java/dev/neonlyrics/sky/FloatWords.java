@@ -62,7 +62,7 @@ public final class FloatWords {
                   lastChunk = -1;
                }
 
-               long progress = np.progressNow(c.lyricsOffsetMs + 150);
+               long progress = np.progressNow(c.lyricsOffsetMs + 120);
                int li = np.lineIndex(progress);
                if (li >= 0 && li < np.lines.size() && progress <= np.lineEnd(li) + 450L) {
                   live = update(mc, c, np, li, progress, cam, pt, now);
@@ -96,6 +96,7 @@ public final class FloatWords {
          }
 
          if (li != lastLine) {
+            if (li < lastLine || li > lastLine+1) WORDS.clear();
             lastLine = li;
             lastChunk = -1;
             buildChunks(words);
@@ -354,7 +355,7 @@ public final class FloatWords {
 
                w = (Word)var29.next();
                age = now - w.born;
-               a = clamp01((float)age / 140.0F) * c.lyricsOpacity;
+               a = clamp01((float)age / 95.0F) * c.lyricsOpacity;
                bright = 1.0F;
                current = w.gone == 0L;
                if (current) {
@@ -416,7 +417,7 @@ public final class FloatWords {
                   String txt = w.text.toUpperCase(Locale.ROOT);
                   int width = Gfx.w(txt, Gfx.LYRICS);
                   int shownLen = txt.length();
-                  shownLen = Math.max(1, (int)Math.ceil((double)((float)txt.length() * clamp01((float)age / 230.0F))));
+                  shownLen = Math.max(1, (int)Math.ceil((double)((float)txt.length() * clamp01((float)age / 100.0F))));
                   class_2561 shown = comp(txt.substring(0, shownLen), fontIdx);
                   Matrix4f m = WM.set(m0);
                   if (current && beat > 0.01F) {

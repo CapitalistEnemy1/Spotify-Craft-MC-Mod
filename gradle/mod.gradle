@@ -11,6 +11,8 @@ def home = System.getProperty('user.home')
 def cache = file("$home/.gradle/caches")
 def modules = "$cache/modules-2/files-2.1"
 def modrinth = providers.gradleProperty('modrinthDir').getOrElse("$home/AppData/Roaming/ModrinthApp")
+sourceSets.main.java.srcDir rootProject.file("shared/common")
+if (!legacy) sourceSets.main.java.srcDir rootProject.file('shared/modern')
 sourceSets.main.resources.srcDir rootProject.file('shared/resources')
 // Only search a launcher installation when the caller explicitly requests it.
 def manual = file('deps/minecraft.jar').exists() || !providers.gradleProperty('modrinthDir').isPresent()
@@ -82,6 +84,12 @@ dependencies {
   }
  }
 }
+if (!legacy) {
+    processResources {
+        from(rootProject.tasks.named('menuTextures'))
+        exclude 'assets/neonlyrics/textures/gui/ribbon.png'
+    }
+}
 compileJava {
  dependsOn extractApi,widen
  options.encoding='UTF-8'
@@ -92,7 +100,7 @@ compileJava {
 }
 jar {
  dependsOn check
- archiveFileName="SpotifyCraft-Ribbon-${mc}.jar"
+ archiveFileName="SpotifyCraft(Fabric)(${mc}).jar"
  manifest { from 'original.mf' }
 }
 def verifyMod = tasks.register('verifyMod', Exec) {

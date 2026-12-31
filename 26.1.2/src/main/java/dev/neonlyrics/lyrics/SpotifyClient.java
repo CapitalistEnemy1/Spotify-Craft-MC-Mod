@@ -40,7 +40,7 @@ public final class SpotifyClient {
    public static final int PORT = 8789;
    public static final String REDIRECT = "http://127.0.0.1:8789/callback";
    public static final String DASHBOARD = "https://developer.spotify.com/dashboard";
-   private static final String SCOPES = "user-read-currently-playing user-read-playback-state user-modify-playback-state";
+   private static final String SCOPES = "user-read-currently-playing user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative";
    private static Tokens tokens = new Tokens();
    private static volatile Status status;
    private static volatile String lastError;
@@ -56,7 +56,7 @@ public final class SpotifyClient {
    private SpotifyClient() {
    }
 
-   private static void remember(String title, String artist) {
+   private static synchronized void remember(String title, String artist) {
       if (title != null && !title.isBlank()) {
          Played first = (Played)HISTORY.peekFirst();
          if (first == null || !first.title().equals(title) || !first.artist().equals(String.valueOf(artist))) {
@@ -115,7 +115,9 @@ public final class SpotifyClient {
       }
    }
 
-   public static List<Played> history() {
+   public static synchronized void clearHistory() { HISTORY.clear(); }
+
+   public static synchronized List<Played> history() {
       return new ArrayList(HISTORY);
    }
 
@@ -144,7 +146,7 @@ public final class SpotifyClient {
          return demo();
       } else {
          NowPlaying var0 = now;
-         if (var0 != null && var0.playing) {
+         if (var0 != null && (var0.playing || (var0.hasTrack() && RadioModBridge.now()==null))) {
             return var0;
          } else {
             NowPlaying var10000 = RadioModBridge.now();
@@ -152,7 +154,7 @@ public final class SpotifyClient {
             if (var10000 != null) {
                var1 = var10000;
             } else {
-               var1 = SystemMediaClient.now();
+               var1 = LocalMedia.WINDOWS ? SystemMediaClient.now() : null;
             }
 
             return var1 != null ? var1 : var0;
@@ -197,7 +199,7 @@ public final class SpotifyClient {
             ss.setSoTimeout(180000);
             loginServer = ss;
             status = SpotifyClient.Status.WAITING_LOGIN;
-            String url = "https://accounts.spotify.com/authorize?response_type=code&client_id=" + LyricsProvider.enc(clientId) + "&scope=" + LyricsProvider.enc("user-read-currently-playing user-read-playback-state user-modify-playback-state") + "&redirect_uri=" + LyricsProvider.enc("http://127.0.0.1:8789/callback") + "&code_challenge_method=S256&code_challenge=" + challenge + "&state=" + state;
+            String url = "https://accounts.spotify.com/authorize?response_type=code&client_id=" + LyricsProvider.enc(clientId) + "&scope=" + LyricsProvider.enc("user-read-currently-playing user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative") + "&redirect_uri=" + LyricsProvider.enc("http://127.0.0.1:8789/callback") + "&code_challenge_method=S256&code_challenge=" + challenge + "&state=" + state;
             Compat.openUri(url);
             Thread t = new Thread(() -> waitForCallback(ss, clientId, verifier, state), "NeonLyrics-SpotifyLogin");
             t.setDaemon(true);
@@ -345,7 +347,16 @@ public final class SpotifyClient {
       }
    }
 
+   static void libraryJob(Runnable job) { exec.execute(job); }
+
+   static Map<String,String> libraryAuth() throws Exception {
+      if (autoMode() || status != Status.CONNECTED) return null;
+      if (System.currentTimeMillis() > tokens.expiresAt && !refresh()) return null;
+      return Map.of("Authorization", "Bearer " + tokens.access);
+   }
+
    public static void logout() {
+      Library.reset();
       tokens = new Tokens();
       Storage.save("spotify.json", tokens);
       now = NowPlaying.EMPTY;
@@ -390,6 +401,7 @@ public final class SpotifyClient {
             return;
          }
 
+         long pollAt = System.nanoTime();
          Http.Response var0 = Http.get("https://api.spotify.com/v1/me/player/currently-playing", Map.of("Authorization", "Bearer " + tokens.access));
          if (var0.code() == 401) {
             if (refresh()) {
@@ -441,6 +453,7 @@ public final class SpotifyClient {
          long var8 = var2.has("duration_ms") ? var2.get("duration_ms").getAsLong() : 0L;
          long var10 = var1.has("progress_ms") && !var1.get("progress_ms").isJsonNull() ? var1.get("progress_ms").getAsLong() : 0L;
          boolean var12 = var1.has("is_playing") && var1.get("is_playing").getAsBoolean();
+         if(var12) var10+=Math.clamp((System.nanoTime()-pollAt)/2000000L,0L,500L);
          publish(var3, var4, var5.toString(), var16, var17, var8, var10, var12);
          if (!var3.equals(coverKey)) {
             coverKey = var3;
@@ -470,13 +483,13 @@ public final class SpotifyClient {
 
    }
 
-   static void publish(String id, String title, String artists, String firstArtist, String album, long duration, long progress, boolean playing) {
+   static synchronized void publish(String id, String title, String artists, String firstArtist, String album, long duration, long progress, boolean playing) {
       NowPlaying prev = now;
       boolean changed = !id.equals(prev.trackId);
       if (!changed && playing && prev.playing) {
          long predicted = prev.progressNow(0);
          long diff = progress - predicted;
-         if (Math.abs(diff) < 1500L) {
+         if (Math.abs(diff) < 350L) {
             progress = predicted + diff / 4L;
          }
       }
@@ -487,7 +500,7 @@ public final class SpotifyClient {
       if (changed) {
          coverFallback(title, firstArtist);
          Minecraft.getInstance().execute(() -> {
-            Island.notify("♪ " + title, true);
+            if (!NeonLyrics.cfg().titleCards) Island.notify("♪ " + title, true);
             remember(title, artists);
             Config cf = NeonLyrics.cfg();
             if (cf.skyShuffle && cf.sky >= 0) {
@@ -495,27 +508,61 @@ public final class SpotifyClient {
             }
 
          });
-         if (ls == NowPlaying.LyricsState.LOADING) {
-            exec.execute(() -> {
-               try {
-                  List<NowPlaying.Line> fetched = LyricsProvider.fetch(id, title, firstArtist, album, duration);
-                  NowPlaying cur = now;
-                  if (id.equals(cur.trackId)) {
-                     now = cur.withLyrics(fetched, fetched == null ? NowPlaying.LyricsState.NOT_FOUND : NowPlaying.LyricsState.SYNCED);
-                  }
-               } catch (Exception var8) {
-                  NowPlaying cur = now;
-                  if (id.equals(cur.trackId)) {
-                     now = cur.withLyrics((List)null, NowPlaying.LyricsState.ERROR);
-                  }
-               }
-
-            });
-         }
+         long request=++lyricsGeneration;
+         if(ls==NowPlaying.LyricsState.LOADING) lookup(request,id,title,firstArtist,album,duration,0);
       }
    }
 
-   static void publishNothing() {
+   private static long lyricsGeneration;
+   private static final java.util.concurrent.ScheduledExecutorService lyricsWorker =
+       java.util.concurrent.Executors.newSingleThreadScheduledExecutor(job->{
+           Thread t=new Thread(job,"SpotifyCraft-Lyrics"); t.setDaemon(true); return t;
+       });
+
+   private static void lookup(long generation,String id,String title,String artist,String album,long duration,int attempt) {
+      lyricsWorker.schedule(()->{
+         synchronized(SpotifyClient.class) {
+            if(generation!=lyricsGeneration || !id.equals(now.trackId)) return;
+         }
+         List<NowPlaying.Line> found=null;
+         boolean failed=false;
+         try { found=LyricsProvider.fetch(id,title,artist,album,duration); }
+         catch(Exception error){ failed=true; }
+         synchronized(SpotifyClient.class) {
+            if(generation!=lyricsGeneration || !id.equals(now.trackId)) return;
+            if(found!=null) now=now.withLyrics(found,NowPlaying.LyricsState.SYNCED);
+            else {
+               now=now.withLyrics(null,failed?NowPlaying.LyricsState.ERROR:NowPlaying.LyricsState.NOT_FOUND);
+               if(attempt==0) lookup(generation,id,now.title,now.artist,album,now.durationMs,1);
+            }
+         }
+      },attempt==0?0:30,TimeUnit.SECONDS);
+   }
+
+   public static synchronized String pasteTimedLyrics(String data) {
+      var song=now;
+      if(!song.hasTrack() || NeonLyrics.cfg().demoLyrics) return "Play a song first";
+      if(data==null || data.length()>65536) return "Use LRC text up to 64K characters";
+      try {
+         var lines=LyricsProvider.parse(data.replace("\ufeff","").strip());
+         if(lines.isEmpty() || lines.stream().allMatch(line->line.text().isBlank())) return "Copy LRC text with timestamps";
+         ++lyricsGeneration;
+         now=song.withLyrics(List.copyOf(lines),NowPlaying.LyricsState.SYNCED);
+         return "Applied "+lines.size()+" lines to this song";
+      } catch(RuntimeException error) {return "Invalid LRC timestamps";}
+   }
+
+   public static synchronized boolean retryLyrics() {
+      var song=now;
+      if(!song.hasTrack() || NeonLyrics.cfg().demoLyrics || song.lyricsState==NowPlaying.LyricsState.LOADING) return false;
+      LyricsProvider.forget(song.trackId);
+      now=song.withLyrics(null,NowPlaying.LyricsState.LOADING);
+      lookup(++lyricsGeneration,song.trackId,song.title,song.artist,"",song.durationMs,0);
+      return true;
+   }
+
+   static synchronized void publishNothing() {
+      lyricsGeneration++;
       now = NowPlaying.EMPTY;
    }
 
@@ -608,6 +655,7 @@ public final class SpotifyClient {
 
    public static void setMode(int mode) {
       if (NeonLyrics.cfg().spotifyMode != mode) {
+         Library.reset();
          NeonLyrics.cfg().spotifyMode = mode;
          NeonLyrics.saveConfig();
          now = NowPlaying.EMPTY;

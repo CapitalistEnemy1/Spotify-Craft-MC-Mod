@@ -86,7 +86,7 @@ final class Dashboard {
 
    static void choice(LyricsScreen var0) {
       var0.gStart("Interface", (String)null);
-      var0.segRow("dashboard", "Layout", (String)null, new String[]{"Classic", "Green"}, modern() ? 1 : 0, (var1) -> select(var0, var1 == 0));
+      var0.segRow("dashboard", "Layout", (String)null, new String[]{"Legacy", "Glass UI"}, modern() ? 1 : 0, (var1) -> select(var0, var1 == 0));
       var0.gEnd();
       SettingsIO.rows(var0);
    }
@@ -398,7 +398,7 @@ final class Dashboard {
 
       this.light(var5 + 8, var7 - 34, var9 - 16, 25, this.ease(9, var1.in(var5 + 8, var7 - 34, var9 - 16, 25)));
       this.card(var5 + 8, var7 - 34, var9 - 16, 25, false);
-      this.center("Classic UI", var5 + var9 / 2, var7 - 25, 15269875);
+      this.center("Legacy UI", var5 + var9 / 2, var7 - 25, 15269875);
       var1.hit(var5 + 8, var7 - 34, var9 - 16, 25, () -> select(var1, true));
       this.light(var11, var6 + 10, var12, 24, this.ease(10, this.typing || var1.in(var11, var6 + 10, var12, 24)));
       this.card(var11, var6 + 10, var12, 24, false);
@@ -576,7 +576,7 @@ final class Dashboard {
          var1.hit(var7 - 48, var20 - 12, 96, 24, () -> this.open(var1, 7));
       } else {
          if (var19 - var9 > 58 && var6.lyricsState == NowPlaying.LyricsState.SYNCED) {
-            int var18 = var6.lineIndex(var6.progressNow(NeonLyrics.cfg().lyricsOffsetMs));
+            int var18 = var6.lineIndex(var6.progressNow(NeonLyrics.cfg().lyricsOffsetMs + 120));
             if (var18 >= 0 && var18 < var6.lines.size()) {
                this.center(this.trim(((NowPlaying.Line)var6.lines.get(var18)).text(), var4 - 18), var7, var9 + 36, this.accent);
             }

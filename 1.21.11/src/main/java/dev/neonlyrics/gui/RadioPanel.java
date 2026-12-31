@@ -50,6 +50,14 @@ final class RadioPanel {
       this.stations.add(new Station(var1, var2, var3));
    }
 
+   static void partySearch(LyricsScreen ui,String name) {
+      RadioPanel panel=instances.computeIfAbsent(ui,key->new RadioPanel());
+      panel.countryIndex=0;
+      panel.genreIndex=0;
+      panel.query=name;
+      panel.performSearch(name);
+   }
+
    static void draw(LyricsScreen var0) {
       ((RadioPanel)instances.computeIfAbsent(var0, (var0x) -> new RadioPanel())).render(var0);
    }

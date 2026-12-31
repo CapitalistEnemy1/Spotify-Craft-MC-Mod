@@ -15,8 +15,10 @@ public final class FpsBoost {
 
       try {
          if (on) {
-            String var10001 = save(mc.options.entityShadows());
+            if (c.boostBefore == null || c.boostBefore.isEmpty()) {
+               String var10001 = save(mc.options.entityShadows());
             c.boostBefore = var10001 + ";" + save(mc.options.particles()) + ";" + save(mc.options.biomeBlendRadius());
+            }
             set(mc.options.entityShadows(), "false");
             set(mc.options.particles(), "MINIMAL");
             set(mc.options.biomeBlendRadius(), "0");

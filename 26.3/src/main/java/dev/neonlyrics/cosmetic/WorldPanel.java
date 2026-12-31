@@ -1,5 +1,6 @@
 package dev.neonlyrics.cosmetic;
 
+import dev.neonlyrics.hud.Finish;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.neonlyrics.NeonLyrics;
 import dev.neonlyrics.compat.Buffers;
@@ -261,11 +262,11 @@ final class WorldPanel {
          float a = Math.min(1.0F, slide * 1.5F);
 
          for(int i = 4; i >= 1; --i) {
-            this.round(62.0F - (float)i * 2.5F, (float)(-i) * 2.5F, 318.0F + (float)i * 5.0F, 222.0F + (float)i * 5.0F, 14.0F + (float)i * 2.5F, 3528347, 3528347, 0.05F * a, 0.0F);
+            this.round(62.0F - (float)i * 2.5F, (float)(-i) * 2.5F, 318.0F + (float)i * 5.0F, 222.0F + (float)i * 5.0F, 14.0F + (float)i * 2.5F, Finish.surface(3528347), Finish.surface(3528347), 0.05F * a, 0.0F);
          }
 
-         this.round(61.2F, -0.8F, 319.6F, 223.6F, 14.8F, 5229464, 3055224, 0.35F * a, 0.0F);
-         this.round(62.0F, 0.0F, 318.0F, 222.0F, 14.0F, 1057820, 462860, 0.96F * a, 0.0F);
+         this.round(61.2F, -0.8F, 319.6F, 223.6F, 14.8F, Finish.surface(5229464), Finish.surface(3055224), 0.35F * a, 0.0F);
+         this.round(62.0F, 0.0F, 318.0F, 222.0F, 14.0F, Finish.surface(1057820), Finish.surface(462860), 0.96F * a, 0.0F);
          this.round(63.0F, 0.6F, 316.0F, 1.2F, 1.0F, 16777215, 16777215, 0.1F * a, 0.0F);
          if (content > 0.01F) {
             this.body(mc, cf, np, content);
@@ -294,7 +295,7 @@ final class WorldPanel {
          this.ox = 190.0F;
          this.oy = 111.0F;
          this.ring(this.hx, this.hy, 0.0F, 2.2F, 0.0F, 360.0F, 16777215, 0.95F, 16777215, 0.95F, 0.02F, 12);
-         this.ring(this.hx, this.hy, 2.2F, 5.5F, 0.0F, 360.0F, 3528347, 0.35F, 3528347, 0.0F, 0.02F, 12);
+         this.ring(this.hx, this.hy, 2.2F, 5.5F, 0.0F, 360.0F, Finish.surface(3528347), 0.35F, Finish.surface(3528347), 0.0F, 0.02F, 12);
       }
 
       if (buffers instanceof MultiBufferSource.BufferSource bs) {
@@ -309,30 +310,30 @@ final class WorldPanel {
 
    private void record(NowPlaying np, float a, float arm) {
       float R = 78.0F;
-      this.ring(0.0F, 0.0F, R, R + 14.0F, 0.0F, 360.0F, 3528347, 0.32F * a, 3528347, 0.0F, 0.0F, 48);
+      this.ring(0.0F, 0.0F, R, R + 14.0F, 0.0F, 360.0F, Finish.surface(3528347), 0.32F * a, Finish.surface(3528347), 0.0F, 0.0F, 48);
       int bands = 10;
 
       for(int i = 0; i < bands; ++i) {
          float r0 = R * (0.38F + 0.62F * (float)i / (float)bands);
          float r1 = R * (0.38F + 0.62F * (float)(i + 1) / (float)bands);
-         int col = i % 2 == 0 ? 660496 : 1056023;
+         int col = i % 2 == 0 ? Finish.surface(660496) : Finish.surface(1056023);
          this.ring(0.0F, 0.0F, r0, r1, 0.0F, 360.0F, col, a, col, a, 0.001F, 48);
       }
 
-      this.ring(0.0F, 0.0F, R - 1.4F, R, 0.0F, 360.0F, 2771517, a, 2771517, a, 0.002F, 48);
+      this.ring(0.0F, 0.0F, R - 1.4F, R, 0.0F, 360.0F, Finish.surface(2771517), a, Finish.surface(2771517), a, 0.002F, 48);
       float deg = (float)Math.toDegrees((double)this.spin);
 
       for(int k = 0; k < 4; ++k) {
          float r0 = R * (0.48F + 0.12F * (float)k);
          float s0 = deg + (float)(k * 97);
-         this.ring(0.0F, 0.0F, r0, r0 + 1.1F, s0, s0 + 38.0F, 4089174, a, 4089174, a, 0.002F, 8);
+         this.ring(0.0F, 0.0F, r0, r0 + 1.1F, s0, s0 + 38.0F, Finish.surface(4089174), a, Finish.surface(4089174), a, 0.002F, 8);
       }
 
       this.ring(0.0F, 0.0F, R * 0.4F, R * 0.98F, 300.0F, 330.0F, 16777215, 0.02F * a, 16777215, 0.11F * a, 0.003F, 6);
       this.ring(0.0F, 0.0F, R * 0.4F, R * 0.98F, 120.0F, 150.0F, 16777215, 0.02F * a, 16777215, 0.08F * a, 0.003F, 6);
-      this.ring(0.0F, 0.0F, 0.0F, R * 0.36F, 0.0F, 360.0F, 12448472, a, 2068326, a, 0.004F, 40);
-      this.ring(0.0F, 0.0F, R * 0.33F, R * 0.36F, 0.0F, 360.0F, 2068326, a, 2068326, a, 0.005F, 40);
-      this.ring(0.0F, 0.0F, 0.0F, R * 0.04F, 0.0F, 360.0F, 264711, a, 264711, a, 0.006F, 16);
+      this.ring(0.0F, 0.0F, 0.0F, R * 0.36F, 0.0F, 360.0F, Finish.surface(12448472), a, Finish.surface(2068326), a, 0.004F, 40);
+      this.ring(0.0F, 0.0F, R * 0.33F, R * 0.36F, 0.0F, 360.0F, Finish.surface(2068326), a, Finish.surface(2068326), a, 0.005F, 40);
+      this.ring(0.0F, 0.0F, 0.0F, R * 0.04F, 0.0F, 360.0F, Finish.surface(264711), a, Finish.surface(264711), a, 0.006F, 16);
       Matrix4f lm = (new Matrix4f(this.m)).rotateZ(-this.spin);
       this.textAt(lm, "SPOTIFYCRAFT", 0.0F, -R * 0.2F, 0.5F, 16777215, a, true);
       String sub = np.hasTrack() ? np.artist : tr("nomusic");
@@ -347,10 +348,10 @@ final class WorldPanel {
       float ny2 = dx * 1.7F;
       float ex = px + dx * L;
       float ey = py + dy * L;
-      this.poly(px + nx2, py + ny2, ex + nx2, ey + ny2, ex - nx2, ey - ny2, px - nx2, py - ny2, 13493975, a, 0.008F);
+      this.poly(px + nx2, py + ny2, ex + nx2, ey + ny2, ex - nx2, ey - ny2, px - nx2, py - ny2, Finish.surface(13493975), a, 0.008F);
       this.poly(ex - 4.0F * dx + 3.5F * -dy, ey - 4.0F * dy + 3.5F * dx, ex + 5.0F * dx + 3.5F * -dy, ey + 5.0F * dy + 3.5F * dx, ex + 5.0F * dx - 3.5F * -dy, ey + 5.0F * dy - 3.5F * dx, ex - 4.0F * dx - 3.5F * -dy, ey - 4.0F * dy - 3.5F * dx, 11053238, a, 0.009F);
-      this.ring(px, py, 0.0F, 8.0F, 0.0F, 360.0F, 5732714, a, 2046510, a, 0.009F, 20);
-      this.ring(px, py, 0.0F, 3.0F, 0.0F, 360.0F, 13822941, a, 13822941, a, 0.01F, 12);
+      this.ring(px, py, 0.0F, 8.0F, 0.0F, 360.0F, Finish.surface(5732714), a, Finish.surface(2046510), a, 0.009F, 20);
+      this.ring(px, py, 0.0F, 3.0F, 0.0F, 360.0F, Finish.surface(13822941), a, Finish.surface(13822941), a, 0.01F, 12);
    }
 
    private void body(Minecraft mc, Config cf, NowPlaying np, float a) {
@@ -382,7 +383,7 @@ final class WorldPanel {
          boolean on = this.page == i;
          float h = this.hv("tab" + i, this.over(x, 26.0F, tabW, 14.0F));
          if (on) {
-            this.round(x, 26.0F, tabW, 14.0F, 7.0F, 3528347, 2794895, 0.9F * a, 0.002F);
+            this.round(x, 26.0F, tabW, 14.0F, 7.0F, Finish.surface(3528347), Finish.surface(2794895), 0.9F * a, 0.002F);
          } else {
             this.round(x, 26.0F, tabW, 14.0F, 7.0F, 16777215, 16777215, (0.05F + 0.08F * h) * a, 0.002F);
          }
@@ -394,7 +395,7 @@ final class WorldPanel {
       }
 
       String song = np.hasTrack() ? "♪  " + np.title + "  ·  " + np.artist : "♪  " + tr("nomusic");
-      this.text(ellip(song, 160.0F, 0.62F), 206.0F, 208.0F, 0.62F, 12448472, 0.75F * a);
+      this.text(ellip(song, 160.0F, 0.62F), 206.0F, 208.0F, 0.62F, Finish.surface(12448472), 0.75F * a);
       float pa = a * outCubic(clamp((float)(System.currentTimeMillis() - this.pageTime) / 220.0F));
       switch (this.page) {
          case 0 -> this.skies(cf, pa);
@@ -426,7 +427,7 @@ final class WorldPanel {
          float h = this.hv("sky" + idx, this.over(x - 1.0F, y - 1.0F, tw + 2.0F, th + 12.0F));
          float lift = h * 1.2F;
          if (on) {
-            this.round(x - 2.0F, y - 2.0F - lift, tw + 4.0F, th + 4.0F, 6.0F, 3528347, 12448472, a, 0.002F);
+            this.round(x - 2.0F, y - 2.0F - lift, tw + 4.0F, th + 4.0F, 6.0F, Finish.surface(3528347), Finish.surface(12448472), a, 0.002F);
          } else if (h > 0.01F) {
             this.round(x - 1.5F, y - 1.5F - lift, tw + 3.0F, th + 3.0F, 5.5F, 16777215, 16777215, 0.5F * h * a, 0.002F);
          }
@@ -515,15 +516,15 @@ final class WorldPanel {
       this.text(ellip(label, w - 34.0F, 0.68F), x + 7.0F, y + 5.0F, 0.68F, 16777215, 0.92F * a);
       float tx = x + w - 25.0F;
       float ty = y + 4.0F;
-      this.round(tx, ty, 19.0F, 8.0F, 4.0F, on ? 3528347 : 16777215, on ? 2794895 : 16777215, (on ? 0.95F : 0.16F) * a, 0.003F);
-      this.ring(on ? tx + 15.0F : tx + 4.0F, ty + 4.0F, 0.0F, 3.2F, 0.0F, 360.0F, 16777215, a, 14545896, a, 0.004F, 12);
+      this.round(tx, ty, 19.0F, 8.0F, 4.0F, on ? Finish.surface(3528347) : 16777215, on ? Finish.surface(2794895) : 16777215, (on ? 0.95F : 0.16F) * a, 0.003F);
+      this.ring(on ? tx + 15.0F : tx + 4.0F, ty + 4.0F, 0.0F, 3.2F, 0.0F, 360.0F, 16777215, a, Finish.surface(14545896), a, 0.004F, 12);
       this.hits.add(new Hit(x, y, w, h, flip));
    }
 
    private void option(String id, float x, float y, float w, float h, String label, boolean on, Runnable run, float a) {
       float hh = this.hv(id, this.over(x, y, w, h));
       if (on) {
-         this.round(x, y, w, h, 6.0F, 3528347, 2794895, 0.88F * a, 0.002F);
+         this.round(x, y, w, h, 6.0F, Finish.surface(3528347), Finish.surface(2794895), 0.88F * a, 0.002F);
       } else {
          this.round(x, y, w, h, 6.0F, 16777215, 16777215, (0.035F + 0.06F * hh) * a, 0.002F);
       }
@@ -539,14 +540,14 @@ final class WorldPanel {
       float hh = this.hv(id, this.over(206.0F, y - 4.0F, 160.0F, 14.0F));
       this.text(label, 206.0F, y, 0.66F, 16777215, (0.7F + 0.3F * hh) * a);
       this.round(tx, y + 1.5F, tw, 4.0F, 2.0F, 16777215, 16777215, (0.12F + 0.06F * hh) * a, 0.002F);
-      this.round(tx, y + 1.5F, Math.max(4.0F, tw * v), 4.0F, 2.0F, 12448472, 3528347, a, 0.003F);
-      this.ring(tx + tw * v, y + 3.5F, 0.0F, 4.5F + hh, 0.0F, 360.0F, 16777215, a, 14545896, a, 0.004F, 14);
+      this.round(tx, y + 1.5F, Math.max(4.0F, tw * v), 4.0F, 2.0F, Finish.surface(12448472), Finish.surface(3528347), a, 0.003F);
+      this.ring(tx + tw * v, y + 3.5F, 0.0F, 4.5F + hh, 0.0F, 360.0F, 16777215, a, Finish.surface(14545896), a, 0.004F, 14);
       this.hits.add(new Hit(tx - 4.0F, y - 4.0F, tw + 8.0F, 14.0F, () -> set.accept(clamp((this.hx - tx) / tw))));
    }
 
    private void roundBtn(String id, float cx, float cy, float r, String icon, float a, Runnable run) {
       float hh = this.hv(id, this.over(cx - r, cy - r, 2.0F * r, 2.0F * r));
-      this.ring(cx, cy, 0.0F, r, 0.0F, 360.0F, Gfx.lerpColor(1980974, 3528347, hh), a, Gfx.lerpColor(1321505, 2794895, hh), a, 0.002F, 20);
+      this.ring(cx, cy, 0.0F, r, 0.0F, 360.0F, Gfx.lerpColor(Finish.surface(1980974), Finish.surface(3528347), hh), a, Gfx.lerpColor(Finish.surface(1321505), Finish.surface(2794895), hh), a, 0.002F, 20);
       float tw = (float)Minecraft.getInstance().font.width(icon) * 0.75F;
       this.text(icon, cx - tw / 2.0F, cy - 3.0F, 0.75F, 16777215, a);
       this.hits.add(new Hit(cx - r, cy - r, 2.0F * r, 2.0F * r, run));

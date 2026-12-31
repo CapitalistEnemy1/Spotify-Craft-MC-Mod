@@ -20,10 +20,15 @@ public final class Theme {
    }
 
    public static int accent() {
+      if (NeonLyrics.cfg().palette == 1) return 0xffce60;
+      if (NeonLyrics.cfg().palette == 2) return 0x66edff;
+      if (NeonLyrics.cfg().palette == 4) return 0xafdaff;
+      if (NeonLyrics.cfg().palette == 3) return 0xffda89;
       return NeonLyrics.cfg().rgbAccent ? Gfx.hsv((float)(System.currentTimeMillis() % 6000L) / 6000.0F, 0.75F, 1.0F) : ACCENTS[Math.floorMod(NeonLyrics.cfg().accent, ACCENTS.length)];
    }
 
    public static int accent2() {
+      if (NeonLyrics.cfg().palette != 0) return Finish.secondary();
       return NeonLyrics.cfg().rgbAccent ? Gfx.hsv((float)((System.currentTimeMillis() + 2000L) % 6000L) / 6000.0F, 0.75F, 1.0F) : ACCENTS[Math.floorMod(NeonLyrics.cfg().accent + 1, ACCENTS.length)];
    }
 }

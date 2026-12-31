@@ -1,9 +1,9 @@
 {
     "schemaVersion": 1,
     "id": "neonlyrics",
-    "version": "2.1.0+mc26.1.2",
+    "version": "2.1.8-v23+mc26.1.2",
     "name": "SpotifyCraft",
-    "description": "Spotify-Lyrics in 3D im Himmel, 15 Himmel mit Wetter, Leiste oben und Glas-Hotbar. Client-only. Now with bundled internet radio support.",
+    "description": "Spotify-Lyrics in 3D im Himmel, 31 Himmel mit Wetter, Leiste oben und Glas-Hotbar. Client-only. Now with bundled internet radio support.",
     "authors": [
         "TechnoRat_96",
         "TechnoRat_96"

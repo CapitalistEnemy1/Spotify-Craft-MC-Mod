@@ -119,6 +119,10 @@ public final class Accessories {
       return white();
    }
 
+   public static void uploadCape(Identifier id, byte[] data) throws Exception {
+      Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "spotifycraft_cape", NativeImage.read(data)));
+   }
+
    private static boolean white() {
       if (whiteReady) {
          return true;
@@ -148,11 +152,16 @@ public final class Accessories {
 
    public static void render(Minecraft mc, MultiBufferSource buffers, Matrix4f base, Vec3 cam, float pt) {
       Config c = NeonLyrics.cfg();
+      if ((c.backStyle != 0 || c.buddy != 0) && mc.player != null && !mc.player.isInvisible()
+            && !mc.player.isSleeping() && !mc.player.isSwimming() && !mc.player.isFallFlying()
+            && (!mc.options.getCameraType().isFirstPerson() || dev.neonlyrics.hud.Studio.camera() != 0) && white()) {
+         dev.neonlyrics.hud.Wardrobe.draw(buffers, buffers.getBuffer(RenderTypes.entityCutout(WHITE)), base, mc.player, cam, pt);
+      }
       int idx = c.hat;
       if (idx > 0 && idx < HATS.length) {
          LocalPlayer pl = mc.player;
          if (pl != null && !pl.isInvisible() && !pl.isSleeping() && !pl.isSwimming() && !pl.isFallFlying()) {
-            if (!mc.options.getCameraType().isFirstPerson()) {
+            if (!mc.options.getCameraType().isFirstPerson() || dev.neonlyrics.hud.Studio.camera() != 0) {
                float[] m = mesh(idx);
                if (m != null && white()) {
                   Vec3 pos = pl.getPosition(pt);

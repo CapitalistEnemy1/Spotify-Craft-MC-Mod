@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ['1.21.11', '26.1', '26.1.1', '26.1.2', '26.2', '26.3', '26.4']
+        mc: ['1.21.11', '26.1', '26.1.1', '26.1.2', '26.2', '26.3', '26.4', '26.4.1']
     env:
       MC: ${{ matrix.mc }}
     steps:
@@ -34,16 +34,53 @@ jobs:
           python-version: '3.12'
       - name: Prepare, compile, check and verify release JAR
         run: bash ./gradlew --no-daemon --stacktrace "-Pmc=$MC" clean build
+      - name: Check sleep timer with simulated players
+        if: matrix.mc == '26.4.1'
+        run: python3 ci/test_timer.py
+      - name: Check desktop lyrics with simulated media and lookup responses
+        if: matrix.mc == '26.1.2'
+        run: python3 ci/test_desktop_lyrics.py
+      - name: Check guest playback offline
+        if: matrix.mc == '26.1.2'
+        run: python3 ci/test_follow.py
+      - name: Check Spotify playlists
+        run: |
+          javac -proc:none -encoding UTF-8 -cp "$MC/build/classes/java/main:$MC/deps/libs/*" -d build/checks ci/LibraryCheck.java ci/LookupCheck.java
+          java -cp "build/checks:$MC/build/classes/java/main:$MC/deps/libs/*" dev.neonlyrics.lyrics.LibraryCheck
+          java -cp "build/checks:$MC/build/classes/java/main:$MC/deps/libs/*" dev.neonlyrics.lyrics.LookupCheck
+      - name: Compile experimental clients
+        if: matrix.mc != '1.21.11'
+        run: bash ./gradlew --no-daemon "-Pmc=$MC" ":$MC:desktopPorts"
+      - uses: actions/upload-artifact@v4
+        if: matrix.mc != '1.21.11'
+        with:
+          name: SpotifyCraft-Experimental-${{ matrix.mc }}
+          path: ${{ matrix.mc }}/build/ports/SpotifyCraft(*)(*).jar
+          if-no-files-found: error
+      - name: Check desktop playback metadata and cape files
+        run: |
+          javac -encoding UTF-8 -cp "$MC/build/classes/java/main" -d build/checks ci/DesktopCheck.java
+          java -cp "build/checks:$MC/build/classes/java/main" dev.neonlyrics.lyrics.DesktopCheck
+          if [ "$MC" != "1.21.11" ]; then
+            javac -encoding UTF-8 -cp "$MC/build/classes/java/main" -d build/checks ci/CapeCheck.java
+            java -cp "build/checks:$MC/build/classes/java/main" dev.neonlyrics.gui.CapeCheck
+          fi
+      - name: Check lyric timing and Japanese text
+        run: java --class-path "$MC/build/classes/java/main" ci/LyricsCheck.java
+      - name: Test Windows media selection with mock sessions
+        if: matrix.mc == '26.1.2'
+        shell: pwsh
+        run: ./ci/test-media.ps1
       - name: Upload playable JAR
         uses: actions/upload-artifact@v4
         with:
-          name: SpotifyCraft-Ribbon-${{ matrix.mc }}
-          path: ${{ matrix.mc }}/build/libs/SpotifyCraft-Ribbon-${{ matrix.mc }}.jar
+          name: SpotifyCraft-Fabric-${{ matrix.mc }}
+          path: ${{ matrix.mc }}/build/libs/SpotifyCraft(Fabric)(${{ matrix.mc }}).jar
           if-no-files-found: error
           compression-level: 0
 
   release:
-    name: Attach all seven JARs to the published release
+    name: Attach all eight Fabric JARs to the published release
     if: github.event_name == 'release'
     needs: build
     runs-on: ubuntu-latest
@@ -53,7 +90,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: SpotifyCraft-Ribbon-*
+          pattern: SpotifyCraft-Fabric-*
           merge-multiple: true
           path: jars
       - name: Upload JARs and checksums
@@ -64,8 +101,8 @@ jobs:
         run: |
           set -euo pipefail
           files=()
-          for mc in 1.21.11 26.1 26.1.1 26.1.2 26.2 26.3 26.4; do
-            file="SpotifyCraft-Ribbon-$mc.jar"
+          for mc in 1.21.11 26.1 26.1.1 26.1.2 26.2 26.3 26.4 26.4.1; do
+            file="SpotifyCraft(Fabric)($mc).jar"
             test -s "$file"
             files+=("$file")
           done

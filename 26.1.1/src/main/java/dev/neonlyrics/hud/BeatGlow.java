@@ -17,6 +17,7 @@ public final class BeatGlow {
 
    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
       {
+         Studio.render(g);
          Config c = NeonLyrics.cfg();
          Minecraft mc = Minecraft.getInstance();
          long now = System.nanoTime();

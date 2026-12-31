@@ -487,7 +487,7 @@ public class LyricsScreen extends class_437 {
          Gfx.alpha = var9 * var10 * var29;
          int var30 = var24 + 46 + Math.round((1.0F - var29) * 14.0F);
          if (var2.lyricsState == NowPlaying.LyricsState.SYNCED) {
-            long var31 = var2.progressNow(var5.lyricsOffsetMs);
+            long var31 = var2.progressNow(var5.lyricsOffsetMs + 120);
             int var33 = var2.lineIndex(var31);
             if (var33 >= 0 && var33 < var2.lines.size() && !((NowPlaying.Line)var2.lines.get(var33)).text().isBlank()) {
                NowPlaying.Line var34 = (NowPlaying.Line)var2.lines.get(var33);
@@ -548,7 +548,7 @@ public class LyricsScreen extends class_437 {
          byte var51 = 3;
          byte var52 = 34;
          int var53 = this.H - 26;
-         long var36 = var2.progressNow(var5.lyricsOffsetMs);
+         long var36 = var2.progressNow(var5.lyricsOffsetMs + 120);
          float var54 = var2.playing ? var2.beatPulse(var36) : 0.0F;
          this.vizLevel += ((var2.playing ? 1.0F : 0.12F) - this.vizLevel) * (1.0F - (float)Math.exp((double)(-6.0F * var4)));
          double var55 = (double)var6 / (double)1000.0F;
@@ -838,6 +838,8 @@ public class LyricsScreen extends class_437 {
       this.gEnd();
       this.gStart(t("ui.lyrics.timing"), (String)null);
       this.pickerRow("off", t("opt.lyricsoffset"), t("ui.lyrics.offset.sub"), (var1.lyricsOffsetMs > 0 ? "+" : "") + var1.lyricsOffsetMs + " ms", -1, () -> var1.lyricsOffsetMs = Math.max(-5000, var1.lyricsOffsetMs - 100), () -> var1.lyricsOffsetMs = Math.min(5000, var1.lyricsOffsetMs + 100));
+      this.linkRow("Reset lyric timing", "Return to 0 ms", () -> {var1.lyricsOffsetMs=0; NeonLyrics.saveConfig();});
+      this.linkRow("Paste timed lyrics", "Use copied LRC for this song", () -> Island.notify(SpotifyClient.pasteTimedLyrics(Fx.readClipboard()), true));
       this.toggleRow("beat", t("extras.beat"), t("ui.lyrics.beat.sub"), var1.fxBeatPulse, (var1x) -> var1.fxBeatPulse = var1x);
       this.toggleRow("intro", t("extras.intro"), t("ui.lyrics.intro.sub"), var1.fxSongIntro, (var1x) -> var1.fxSongIntro = var1x);
       this.gEnd();
@@ -948,7 +950,37 @@ public class LyricsScreen extends class_437 {
 
    }
 
+   private boolean partyPage;
+   String partySkin() {
+      try {
+         for(var property:net.minecraft.class_310.method_1551().method_53462().properties().get("textures")) return property.value();
+      } catch(Exception ignored){}
+      return "";
+   }
+   void partyRadio(String name) {
+      go(Page.FAV);
+      RadioPanel.partySearch(this,name);
+   }
+   void partyMember(dev.neonlyrics.party.Room.Member member,int index) {
+      int y=rowStart(32);
+      if(y!=Integer.MIN_VALUE){
+         rowBg(y,32,"partyGuest"+index);
+         int[] face=PartyPanel.pixels(member);
+         for(int i=0;i<64;i++) dev.neonlyrics.hud.Gfx.rect(gfx,vx+12+(i%8)*2,y+8+i/8*2,2,2,face[i],1f);
+         txt(ell(member.name(),Math.max(16,vw-106),T.B),vx+36,y+12,0xe8f6ef,1f,T.B);
+         txt(index==0?"Host":PartyPanel.label(member),vx+vw-64,y+12,dev.neonlyrics.hud.Theme.accent(),1f,T.S);
+      }
+      rowEnd();
+   }
    void spotify() {
+      gStart("Social",null);
+      linkRow(partyPage?"Back to Spotify":"Listen Together",partyPage?null:"Invite friends or join a party",()->{
+         partyPage=!partyPage;
+         scroll=scrollTarget=0;
+         seen.clear();
+      });
+      gEnd();
+      if(partyPage){PartyPanel.draw(this);return;}
       Config var1 = c();
       this.gStart(t("ui.group.status"), (String)null);
       this.statusRow();
@@ -983,6 +1015,7 @@ public class LyricsScreen extends class_437 {
       }
 
       this.gEnd();
+      LibraryRows.draw(this);
       if (var2) {
          this.note(t("spotify.auto.p1"));
          this.note(t("spotify.auto.p2"));
@@ -1003,7 +1036,7 @@ public class LyricsScreen extends class_437 {
       this.gStart(t("ui.display.bar"), (String)null);
       this.toggleRow("isl", t("ui.display.island"), t("ui.display.island.sub"), var1.islandEnabled, (var1x) -> var1.islandEnabled = var1x);
       this.toggleRow("lisl", t("opt.lyricsisland"), t("ui.display.lyricsisland.sub"), var1.lyricsIsland, (var1x) -> var1.lyricsIsland = var1x);
-      this.toggleRow("islb", "Big top bar", "Use the original full-size layout", var1.islandBig, (var1x) -> var1.islandBig = var1x);
+      this.toggleRow("islb", "Original top bar", "Use the horizontal music pill", var1.islandBig, (var1x) -> var1.islandBig = var1x);
       this.toggleRow("cov", t("extras.cover"), t("ui.display.cover.sub"), var1.albumCover, (var1x) -> var1.albumCover = var1x);
       this.toggleRow("clk", t("opt.clock"), (String)null, var1.showClock, (var1x) -> var1.showClock = var1x);
       this.toggleRow("png", t("opt.ping"), (String)null, var1.showPing, (var1x) -> var1.showPing = var1x);

@@ -1,5 +1,6 @@
 package dev.neonlyrics.gui;
 
+import dev.neonlyrics.hud.Finish;
 import dev.neonlyrics.NeonLyrics;
 import dev.neonlyrics.compat.Compat;
 import dev.neonlyrics.config.Config;
@@ -82,7 +83,7 @@ public class SpotifyTutorialScreen extends Screen {
 
       float a = Anim.outCubic(Anim.since(this.opened, 250L));
       Gfx.alpha = 1.0F;
-      Gfx.vGradient(g, 0, 0, this.width, this.height, 264711, 528910, 0.55F * a, 0.75F * a);
+      Gfx.vGradient(g, 0, 0, this.width, this.height, Finish.surface(264711), Finish.surface(528910), 0.55F * a, 0.75F * a);
    }
 
    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
@@ -99,8 +100,8 @@ public class SpotifyTutorialScreen extends Screen {
       g.pose().scale(sc, sc);
       g.pose().translate(-((float)this.px + (float)this.pw / 2.0F), -((float)this.py + (float)this.ph / 2.0F));
       Gfx.glow(g, this.px, this.py, this.pw, this.ph, 10, acc, 0.7F, 10);
-      Gfx.round(g, this.px, this.py, this.pw, this.ph, 10, 528910, 0.97F);
-      Gfx.vGradient(g, this.px + 1, this.py + 1, this.pw - 2, 50, acc, 528910, 0.08F, 0.0F);
+      Gfx.round(g, this.px, this.py, this.pw, this.ph, 10, Finish.surface(528910), 0.97F);
+      Gfx.vGradient(g, this.px + 1, this.py + 1, this.pw - 2, 50, acc, Finish.surface(528910), 0.08F, 0.0F);
       Gfx.flowBorder(g, this.px + 4, this.py, this.pw - 8, this.ph, acc, Theme.accent2(), 0.8F, 0.0F, Anim.outCubic(Anim.since(this.opened, 700L)));
       g.pose().pushMatrix();
       g.pose().translate((float)(this.px + 22), (float)(this.py + 18));
@@ -108,20 +109,20 @@ public class SpotifyTutorialScreen extends Screen {
       g.item(new ItemStack(Items.JUKEBOX), -8, -8);
       g.pose().popMatrix();
       Gfx.text(g, Fx.t("neonlyrics.tut.title"), this.px + 36, this.py + 10, 16777215, 1.0F, true);
-      Gfx.text(g, Fx.t("neonlyrics.tut.stepof", this.step + 1, 6), this.px + 36, this.py + 21, 8826011, 1.0F, false);
+      Gfx.text(g, Fx.t("neonlyrics.tut.stepof", this.step + 1, 6), this.px + 36, this.py + 21, Finish.surface(8826011), 1.0F, false);
       float d = this.dots.target((double)this.step).get();
       int dw = 72;
       int dx = this.px + this.pw - 16 - dw;
 
       for(int i = 0; i < 6; ++i) {
          boolean done = i < this.step;
-         Gfx.round(g, dx + i * 12, this.py + 15, 8, 4, 2, done ? acc : 1980974, done ? 0.7F : 1.0F);
+         Gfx.round(g, dx + i * 12, this.py + 15, 8, 4, 2, done ? acc : Finish.surface(1980974), done ? 0.7F : 1.0F);
          this.hit(dx + i * 12 - 2, this.py + 11, 12, 12, () -> {
          }, i);
       }
 
       Gfx.round(g, dx + Math.round(d * 12.0F), this.py + 14, 8, 6, 3, acc, 1.0F);
-      Gfx.rect(g, this.px + 14, this.py + 34, this.pw - 28, 1, 3036742, 0.8F);
+      Gfx.rect(g, this.px + 14, this.py + 34, this.pw - 28, 1, Finish.surface(3036742), 0.8F);
       float e = Anim.outCubic(Anim.since(this.stepTime, 300L));
       g.enableScissor(this.px + 4, this.py + 36, this.px + this.pw - 4, this.py + this.ph - 30);
       if (this.prevStep >= 0 && e < 1.0F) {
@@ -143,10 +144,10 @@ public class SpotifyTutorialScreen extends Screen {
       Gfx.alpha = oa;
       g.disableScissor();
       int by = this.py + this.ph - 24;
-      Gfx.rect(g, this.px + 14, by - 6, this.pw - 28, 1, 3036742, 0.8F);
-      this.button(g, "close", this.px + 14, by, 80, 16, Fx.t("neonlyrics.tut.close"), 8826011, false, this::onClose);
+      Gfx.rect(g, this.px + 14, by - 6, this.pw - 28, 1, Finish.surface(3036742), 0.8F);
+      this.button(g, "close", this.px + 14, by, 80, 16, Fx.t("neonlyrics.tut.close"), Finish.surface(8826011), false, this::onClose);
       if (this.step > 0) {
-         this.button(g, "back", this.px + this.pw - 14 - 80 - 6 - 80, by, 80, 16, Fx.t("neonlyrics.tut.back"), 8826011, false, () -> this.go(this.step - 1));
+         this.button(g, "back", this.px + this.pw - 14 - 80 - 6 - 80, by, 80, 16, Fx.t("neonlyrics.tut.back"), Finish.surface(8826011), false, () -> this.go(this.step - 1));
       }
 
       boolean last = this.step == 5;
@@ -187,7 +188,7 @@ public class SpotifyTutorialScreen extends Screen {
       int ty = ly + 14;
 
       for(String line : Gfx.wrap(Fx.t("neonlyrics.tut.s" + s + ".text"), lw)) {
-         Gfx.text(g, line, lx, ty, 14939884, 0.88F, false);
+         Gfx.text(g, line, lx, ty, Finish.surface(14939884), 0.88F, false);
          ty += 10;
       }
 
@@ -198,12 +199,12 @@ public class SpotifyTutorialScreen extends Screen {
 
             for(String n : need) {
                Gfx.circle(g, (float)(lx + 3), (float)(ty + 3), 2.0F, acc, 1.0F);
-               Gfx.text(g, n, lx + 10, ty, 14939884, 0.9F, false);
+               Gfx.text(g, n, lx + 10, ty, Finish.surface(14939884), 0.9F, false);
                ty += 11;
             }
 
-            if (LocalMedia.WINDOWS) {
-               this.button(g, "useauto" + live, lx, ty + 6, 150, 16, Fx.t("neonlyrics.tut.useauto"), 6022299, true, () -> {
+            if (LocalMedia.supported()) {
+               this.button(g, "useauto" + live, lx, ty + 6, 150, 16, Fx.t("neonlyrics.tut.useauto"), Finish.surface(6022299), true, () -> {
                   SpotifyClient.setMode(0);
                   this.onClose();
                }, live);
@@ -212,14 +213,14 @@ public class SpotifyTutorialScreen extends Screen {
             this.drawWelcome(g, rx, ry, rw, rh);
             break;
          case 1:
-            this.button(g, "dash" + live, lx, ty, 120, 16, Fx.t("neonlyrics.spotify.dashboard"), 6022299, true, () -> Compat.openUri("https://developer.spotify.com/dashboard"), live);
+            this.button(g, "dash" + live, lx, ty, 120, 16, Fx.t("neonlyrics.spotify.dashboard"), Finish.surface(6022299), true, () -> Compat.openUri("https://developer.spotify.com/dashboard"), live);
             this.drawBrowser(g, rx, ry, rw, rh, 1);
             break;
          case 2:
-            Gfx.round(g, lx, ty - 2, lw, 13, 4, 1319965, 0.95F);
+            Gfx.round(g, lx, ty - 2, lw, 13, 4, Finish.surface(1319965), 0.95F);
             Gfx.text(g, "http://127.0.0.1:8789/callback", lx + 5, ty + 1, 16762460, 1.0F, false);
             ty += 16;
-            this.button(g, "copy" + live, lx, ty, 120, 16, Fx.t("neonlyrics.tut.copyuri"), 6022299, true, () -> {
+            this.button(g, "copy" + live, lx, ty, 120, 16, Fx.t("neonlyrics.tut.copyuri"), Finish.surface(6022299), true, () -> {
                Fx.clipboard("http://127.0.0.1:8789/callback");
                Island.notify(Fx.t("neonlyrics.toast.copiedres"), true);
             }, live);
@@ -230,13 +231,13 @@ public class SpotifyTutorialScreen extends Screen {
             break;
          case 4:
             int fy = this.py + 114;
-            Gfx.text(g, Fx.t("neonlyrics.spotify.clientid").toUpperCase(), lx, fy - 12, 8826011, 1.0F, false);
+            Gfx.text(g, Fx.t("neonlyrics.spotify.clientid").toUpperCase(), lx, fy - 12, Finish.surface(8826011), 1.0F, false);
             boolean f = this.idBox.isFocused();
             Gfx.glow(g, lx, fy, 180, 18, 5, acc, f ? 0.8F : 0.0F, 4);
-            Gfx.round(g, lx, fy, 180, 18, 5, f ? 1980974 : 1319965, 0.95F);
+            Gfx.round(g, lx, fy, 180, 18, 5, f ? Finish.surface(1980974) : Finish.surface(1319965), 0.95F);
             SpotifyClient.Status st = SpotifyClient.status();
             boolean ok = st == SpotifyClient.Status.CONNECTED;
-            this.button(g, "connect" + live, lx, fy + 24, 120, 16, ok ? Fx.t("neonlyrics.spotify.st.on") : Fx.t("neonlyrics.spotify.connect"), ok ? 6022299 : acc, !ok, () -> {
+            this.button(g, "connect" + live, lx, fy + 24, 120, 16, ok ? Fx.t("neonlyrics.spotify.st.on") : Fx.t("neonlyrics.spotify.connect"), ok ? Finish.surface(6022299) : acc, !ok, () -> {
                NeonLyrics.cfg().spotifyClientId = this.idBox.getValue().trim();
                NeonLyrics.saveConfig();
                SpotifyClient.setMode(1);
@@ -255,8 +256,8 @@ public class SpotifyTutorialScreen extends Screen {
 
    private void drawWelcome(GuiGraphicsExtractor g, int x, int y, int w, int h) {
       int acc = Theme.accent();
-      Gfx.round(g, x, y, w, h, 8, 529167, 0.95F);
-      Gfx.vGradient(g, x + 6, y + 6, w - 12, h - 12, 529167, 1784365, 1.0F, 1.0F);
+      Gfx.round(g, x, y, w, h, 8, Finish.surface(529167), 0.95F);
+      Gfx.vGradient(g, x + 6, y + 6, w - 12, h - 12, Finish.surface(529167), Finish.surface(1784365), 1.0F, 1.0F);
       Random r = new Random(4L);
       double t = (double)System.currentTimeMillis() / (double)1000.0F;
 
@@ -267,11 +268,11 @@ public class SpotifyTutorialScreen extends Screen {
 
       for(int i = 0; i < w - 12; i += 2) {
          float hh = (float)((double)14.0F + (double)8.0F * Math.sin((double)i * 0.12 + t));
-         int col = Gfx.lerpColor(6085030, 14086883, (float)((double)0.5F + (double)0.5F * Math.sin((double)i * 0.1 + t)));
+         int col = Gfx.lerpColor(6085030, Finish.surface(14086883), (float)((double)0.5F + (double)0.5F * Math.sin((double)i * 0.1 + t)));
          g.fillGradient(x + 6 + i, y + 26, x + 8 + i, (int)((float)(y + 26) + hh), Gfx.argb(col, 0.0F), Gfx.argb(col, 0.4F));
       }
 
-      Gfx.round(g, x + w / 2 - 44, y + 10, 88, 11, 5, 726803, 0.9F);
+      Gfx.round(g, x + w / 2 - 44, y + 10, 88, 11, 5, Finish.surface(726803), 0.9F);
       Gfx.round(g, x + w / 2 - 20, y + 12, 22, 7, 2, acc, 0.6F);
       g.pose().pushMatrix();
       g.pose().translate((float)x + (float)w / 2.0F, (float)y + (float)h / 2.0F + 8.0F);
@@ -295,10 +296,10 @@ public class SpotifyTutorialScreen extends Screen {
       }
 
       Gfx.round(g, x + 30, y + 3, w - 38, 8, 3, 16777215, 1.0F);
-      Gfx.text(g, Gfx.ellipsize("developer.spotify.com/dashboard", w - 44), x + 34, y + 3, 4877919, 0.9F, false);
+      Gfx.text(g, Gfx.ellipsize("developer.spotify.com/dashboard", w - 44), x + 34, y + 3, Finish.surface(4877919), 0.9F, false);
       int cy = y + 20;
-      int dark = 1188123;
-      int gray = 8826011;
+      int dark = Finish.surface(1188123);
+      int gray = Finish.surface(8826011);
       int green = 1947988;
       switch (which) {
          case 1:
@@ -385,17 +386,17 @@ public class SpotifyTutorialScreen extends Screen {
       int acc = Theme.accent();
       SpotifyClient.Status st = SpotifyClient.status();
       NowPlaying np = SpotifyClient.now();
-      Gfx.round(g, x, y, w, h, 8, 1319965, 0.95F);
+      Gfx.round(g, x, y, w, h, 8, Finish.surface(1319965), 0.95F);
       int var10000;
       switch (st) {
          case CONNECTED -> var10000 = 6022299;
          case ERROR -> var10000 = 16735354;
          case WAITING_LOGIN -> var10000 = 16762460;
-         default -> var10000 = 8826011;
+         default -> var10000 = Finish.surface(8826011);
       }
 
       int col = var10000;
-      Gfx.text(g, Fx.t("neonlyrics.tut.status"), x + 10, y + 8, 8826011, 1.0F, false);
+      Gfx.text(g, Fx.t("neonlyrics.tut.status"), x + 10, y + 8, Finish.surface(8826011), 1.0F, false);
       float p = st == SpotifyClient.Status.WAITING_LOGIN ? Anim.pulse((double)700.0F) : 1.0F;
       Gfx.circle(g, (float)(x + 13), (float)(y + 26), 4.0F, col, 0.4F + 0.6F * p);
       String var21;
@@ -421,18 +422,18 @@ public class SpotifyTutorialScreen extends Screen {
          String song = np.hasTrack() ? "♪ " + np.title : Fx.t("neonlyrics.tut.playsong");
 
          for(String line : Gfx.wrap(song, w - 20)) {
-            Gfx.text(g, line, x + 10, ty, 14939884, 0.9F, false);
+            Gfx.text(g, line, x + 10, ty, Finish.surface(14939884), 0.9F, false);
             ty += 10;
          }
       } else if (st == SpotifyClient.Status.WAITING_LOGIN) {
          for(String line : Gfx.wrap(Fx.t("neonlyrics.tut.browserhint"), w - 20)) {
-            Gfx.text(g, line, x + 10, ty, 8826011, 0.9F, false);
+            Gfx.text(g, line, x + 10, ty, Finish.surface(8826011), 0.9F, false);
             ty += 10;
          }
       }
 
-      Gfx.rect(g, x + 10, y + h - 20, w - 20, 1, 3036742, 0.8F);
-      Gfx.text(g, Gfx.ellipsize(Fx.t("neonlyrics.tut.local"), w - 20), x + 10, y + h - 14, 8826011, 0.85F, false);
+      Gfx.rect(g, x + 10, y + h - 20, w - 20, 1, Finish.surface(3036742), 0.8F);
+      Gfx.text(g, Gfx.ellipsize(Fx.t("neonlyrics.tut.local"), w - 20), x + 10, y + h - 14, Finish.surface(8826011), 0.85F, false);
       if (st == SpotifyClient.Status.CONNECTED) {
          Gfx.round(g, x, y, 3, h, 2, acc, 1.0F);
       }
@@ -446,7 +447,7 @@ public class SpotifyTutorialScreen extends Screen {
       for(int i = 0; i < 4; ++i) {
          int bx = x + i % 2 * (cw + 6);
          int by = y + i / 2 * (chh + 6);
-         Gfx.round(g, bx, by, cw, chh, 6, 1319965, 0.95F);
+         Gfx.round(g, bx, by, cw, chh, 6, Finish.surface(1319965), 0.95F);
          Gfx.round(g, bx, by + 5, 2, chh - 10, 1, 16762460, 1.0F);
          Gfx.text(g, Gfx.ellipsize(Fx.t("neonlyrics.tut.err" + (i + 1)), cw - 14), bx + 8, by + 5, 16762460, 1.0F, false);
          int ty = by + 16;
@@ -456,7 +457,7 @@ public class SpotifyTutorialScreen extends Screen {
                break;
             }
 
-            Gfx.text(g, line, bx + 8, ty, 14939884, 0.85F, false);
+            Gfx.text(g, line, bx + 8, ty, Finish.surface(14939884), 0.85F, false);
             ty += 9;
          }
       }
@@ -471,8 +472,8 @@ public class SpotifyTutorialScreen extends Screen {
       boolean hover = clickable && this.mx >= x && this.my >= y && this.mx < x + w && this.my < y + h;
       float hv = this.pool.to("b" + id, hover ? (double)1.0F : (double)0.0F);
       Gfx.glow(g, x, y, w, h, 5, color, hv * 0.8F, 4);
-      Gfx.round(g, x, y, w, h, 5, filled ? color : Gfx.lerpColor(1319965, color, 0.12F + 0.2F * hv), filled ? 0.3F + 0.25F * hv : 0.95F);
-      Gfx.center(g, Gfx.ellipsize(label, w - 6), x + w / 2, y + (h - 8) / 2, Gfx.lerpColor(Gfx.lerpColor(14939884, color, 0.3F), 16777215, hv * 0.6F), 1.0F, false);
+      Gfx.round(g, x, y, w, h, 5, filled ? color : Gfx.lerpColor(Finish.surface(1319965), color, 0.12F + 0.2F * hv), filled ? 0.3F + 0.25F * hv : 0.95F);
+      Gfx.center(g, Gfx.ellipsize(label, w - 6), x + w / 2, y + (h - 8) / 2, Gfx.lerpColor(Gfx.lerpColor(Finish.surface(14939884), color, 0.3F), 16777215, hv * 0.6F), 1.0F, false);
       if (clickable) {
          this.hits.add(new Hit(x, y, w, h, () -> {
             Fx.sound(Fx.Sfx.CLICK);

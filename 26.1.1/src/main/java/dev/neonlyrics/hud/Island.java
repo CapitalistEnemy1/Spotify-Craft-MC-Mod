@@ -42,16 +42,35 @@ public final class Island {
       noteTime = System.currentTimeMillis();
    }
 
+   public static boolean screenOpen(Minecraft mc) { return mc.screen != null; }
+   static boolean hidden(Minecraft mc) { return mc.options.hideGui; }
+
    public static void render(GuiGraphicsExtractor g, DeltaTracker delta) {
       {
          Minecraft mc = Minecraft.getInstance();
          Config c = NeonLyrics.cfg();
+         if (!mc.options.hideGui && mc.player != null) {
+            var members=dev.neonlyrics.gui.PartyPanel.roster();
+            for(int index=0;index<members.size();index++){
+               int x=6+20*(index%4), y=6+20*(index/4);
+               Gfx.aaRound(g,x-2,y-2,20,20,3,0x06100f,.87f);
+               Gfx.aaRound(g,x-1,y-1,18,18,2,index==0?Theme.accent():0x96acaa,.96f);
+               int[] pixels=dev.neonlyrics.gui.PartyPanel.pixels(members.get(index));
+               for(int k=0;k<64;k++)Gfx.rect(g,x+k%8*2,y+k/8*2,2,2,pixels[k],1f);
+            }
+         }
          if (!mc.options.hideGui && mc.player != null && c.islandEnabled) {
             if (!(mc.screen instanceof LyricsScreen)) {
                AutoPerf.begin();
 
                try {
-                  renderIsland(g, mc, c);
+                  int room = Math.max(0, g.guiWidth() - (c.islandBig ? 436 : 320));
+                  int height = Math.max(0, g.guiHeight() - (c.islandBig ? 56 : 92));
+                  g.pose().pushMatrix();
+                  try {
+                     g.pose().translate(Math.round((c.barX - 0.5F)*room), Math.round(c.barY*height));
+                     renderIsland(g, mc, c);
+                  } finally { g.pose().popMatrix(); }
                } finally {
                   AutoPerf.end();
                }
@@ -165,7 +184,7 @@ public final class Island {
                ay[i] = (float)midY + 0.5F + (float)Math.sin(an) * 3.0F;
             }
 
-            Gfx.aaStroke(g, ax, ay, 1.1F, 8826011, 0.9F);
+            Gfx.aaStroke(g, ax, ay, 1.1F, Finish.surface(8826011), 0.9F);
             String ps = Integer.toString(ping);
             Gfx.textBold(g, ps, rx + 9, midY - 4, 16777215, 0.95F, true);
             int bx = rx + 9 + Gfx.w(ps, Gfx.BOLD) + 5;
@@ -179,7 +198,7 @@ public final class Island {
          }
 
          if (c.showFps) {
-            Gfx.text(g, mc.getFps() + " fps", rx, midY - 4, 8826011, 0.85F, true);
+            Gfx.text(g, mc.getFps() + " fps", rx, midY - 4, Finish.surface(8826011), 0.85F, true);
          }
 
          float fx = (float)cx - w / 2.0F;
@@ -191,8 +210,8 @@ public final class Island {
             }
          }
 
-         Gfx.aaRound(g, fx - 0.75F, (float)top - 0.75F, w + 1.5F, fh + 1.5F, fr + 0.75F, 5229464, 0.38F);
-         Gfx.aaRound(g, fx, (float)top, w, fh, fr, 726803, 0.94F);
+         Gfx.aaRound(g, fx - 0.75F, (float)top - 0.75F, w + 1.5F, fh + 1.5F, fr + 0.75F, Finish.surface(5229464), 0.38F);
+         Gfx.aaRound(g, fx, (float)top, w, fh, fr, Finish.surface(726803), 0.94F);
          g.enableScissor(px + 2, top, px + pw - 2, top + ph);
          float e = Anim.outCubic(Anim.since(switchTime, 380L));
          if (e < 1.0F && prevKind != Island.Kind.IDLE && !prevText.isEmpty()) {
@@ -228,7 +247,7 @@ public final class Island {
                g.pose().pushMatrix();
                g.pose().translate((float)cx, (float)(top + ph + 4));
                g.pose().scale(0.85F, 0.85F);
-               Gfx.center(g, Gfx.ellipsize(tr, Math.round((float)pw / 0.85F)), 0, 0, 13035221, 0.9F, true);
+               Gfx.center(g, Gfx.ellipsize(tr, Math.round((float)pw / 0.85F)), 0, 0, Finish.surface(13035221), 0.9F, true);
                g.pose().popMatrix();
             }
          }
@@ -239,11 +258,11 @@ public final class Island {
 
    private static void cover(GuiGraphicsExtractor g, int cx, int cy, int acc, boolean playing, long now) {
       if (!Cover.draw(g, cx - 6, cy - 6, 12, 1.0F)) {
-         Gfx.aaCircle(g, (float)cx, (float)cy, 6.0F, Gfx.lerpColor(acc, 2050616, 0.35F), 1.0F);
+         Gfx.aaCircle(g, (float)cx, (float)cy, 6.0F, Gfx.lerpColor(acc, Finish.surface(2050616), 0.35F), 1.0F);
          Gfx.aaCircle(g, (float)cx, (float)cy, 4.6F, Gfx.lerpColor(acc, 16777215, 0.25F), 0.9F);
          double an = playing ? (double)now / (double)450.0F : 0.8;
          Gfx.aaCircle(g, (float)((double)cx + Math.cos(an) * (double)3.0F), (float)((double)cy + Math.sin(an) * (double)3.0F), 1.1F, 16777215, 0.75F);
-         Gfx.aaCircle(g, (float)cx, (float)cy, 1.4F, 726803, 1.0F);
+         Gfx.aaCircle(g, (float)cx, (float)cy, 1.4F, Finish.surface(726803), 1.0F);
       }
    }
 
@@ -251,7 +270,7 @@ public final class Island {
       int midY = top + ph / 2;
       int ty = midY - 4;
       if (kind == Island.Kind.NOTE) {
-         int col = noteOk ? 6022299 : 16735354;
+         int col = noteOk ? Finish.surface(6022299) : 16735354;
          float pop = live ? Anim.outBack(Anim.since(noteTime, 380L)) : 1.0F;
          float ccx = (float)(px + 11);
          float ccy = (float)top + (float)ph / 2.0F;
@@ -342,7 +361,8 @@ public final class Island {
    }
 
    private static void renderIsland(GuiGraphicsExtractor var0, Minecraft var1, Config var2) {
-      IslandCard.render(var0, var1, var2);
+      if (var2.islandBig) renderIslandOld(var0, var1, var2);
+      else IslandCard.render(var0, var1, var2);
    }
 
    private static final class Spring {

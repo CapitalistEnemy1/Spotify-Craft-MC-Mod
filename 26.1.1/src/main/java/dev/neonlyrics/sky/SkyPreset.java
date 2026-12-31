@@ -36,7 +36,19 @@ public enum SkyPreset {
    SUNSET(3021401, 16741158, 0.9F, 0.0F, false, 16757867, 16739950, SkyPreset.Weather.FIREFLIES, 0, false, 16765088),
    CHERRY(2034227, 9188224, 0.9F, 0.0F, false, 16762598, 13144319, SkyPreset.Weather.PETALS, 0, false, 16762598),
    CRIMSON(655362, 4195077, 0.9F, 0.0F, false, 16726826, 16747114, SkyPreset.Weather.EMBERS, 0, false, 16747146),
-   THUNDER(198676, 1320010, 0.9F, 0.0F, false, 9416959, 13161727, SkyPreset.Weather.RAIN, 0, false, 13161712);
+   THUNDER(198676, 1320010, 0.9F, 0.0F, false, 9416959, 13161727, SkyPreset.Weather.RAIN, 0, false, 13161712),
+   MINT_HORIZON(0x041820, 0x42e3a4, 0.9F, 0.6F, true, 0x42e3a4, 0x98fada, Weather.FIREFLIES, 0xfefafe, true, 0xfffafa),
+   SOLAR_FLARE(0x3b0a30, 0xff893b, 0.9F, 1.0F, false, 0xff893b, 0x98fada, Weather.EMBERS, 0xfefafe, true, 0xfffafa),
+   WINTER_GLASS(0x111942, 0xacdcff, 0.9F, 1.4F, true, 0xacdcff, 0x98fada, Weather.SNOW, 0xfefafe, true, 0xfffafa),
+   PLUM_RAIN(0x200e39, 0xa960c5, 0.9F, 1.8F, false, 0xa960c5, 0x98fada, Weather.RAIN, 0xfefafe, true, 0xfffafa),
+   ROSE_GARDEN(0x46143c, 0xffadad, 0.9F, 0.6F, false, 0xffadad, 0x98fada, Weather.PETALS, 0xfefafe, true, 0xfffafa),
+   BLACK_ICE(0x030918, 0x237499, 0.9F, 1.0F, false, 0x237499, 0x98fada, Weather.BLIZZARD, 0xfefafe, true, 0xfffafa),
+   INDIGO_STORM(0x100732, 0x523aac, 0.9F, 1.4F, false, 0x523aac, 0x98fada, Weather.THUNDER, 0xfefafe, true, 0xfffafa),
+   LEMON_GROVE(0x143934, 0xffe58b, 0.9F, 1.8F, false, 0xffe58b, 0x98fada, Weather.FIREFLIES, 0xfefafe, true, 0xfffafa),
+   DEEP_ORBIT(0x020211, 0x48348a, 0.9F, 0.6F, true, 0x48348a, 0x98fada, Weather.NONE, 0xfefafe, true, 0xfffafa),
+   CORAL_REEF(0x013840, 0xfb786d, 0.9F, 1.0F, false, 0xfb786d, 0x98fada, Weather.NONE, 0xfefafe, true, 0xfffafa),
+   BLUE_HOUR(0x071230, 0x3885fa, 0.9F, 1.4F, false, 0x3885fa, 0x98fada, Weather.RAIN, 0xfefafe, true, 0xfffafa),
+   GHOST_LIGHTS(0x101129, 0x4fc3b8, 0.9F, 1.8F, true, 0x4fc3b8, 0x98fada, Weather.SNOW, 0xfefafe, true, 0xfffafa);
 
    public static final int PAINTED = 20;
    public int top;
@@ -52,7 +64,7 @@ public enum SkyPreset {
    public int lyricColor;
 
    public boolean painted() {
-      return this.ordinal() >= 20;
+      return this.ordinal() >= 20 && this.ordinal() < MINT_HORIZON.ordinal();
    }
 
    private SkyPreset(int top, int horizon, float strength, float stars, boolean aurora, int aurora1, int aurora2, Weather weather, int moon, boolean shootingStars, int lyricColor) {
@@ -163,8 +175,8 @@ public enum SkyPreset {
 
       int n;
       do {
-         n = ThreadLocalRandom.current().nextInt(20);
-      } while((all[n] == CUSTOM || n == c.sky) && all.length > 2);
+         n = ThreadLocalRandom.current().nextInt(all.length);
+      } while((all[n].painted() || all[n] == CUSTOM || n == c.sky) && all.length > 2);
 
       c.sky = n;
       c.lastSky = n;

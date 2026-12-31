@@ -32,6 +32,13 @@ public final class Fx {
       }
    }
 
+   public static void combo(int style, int count) {
+      SoundEvent sound = style == 3 ? SoundEvent.createVariableRangeEvent(net.minecraft.resources.Identifier.fromNamespaceAndPath("neonlyrics","combo"))
+         : style == 2 ? SoundEvents.NOTE_BLOCK_BASS.value() : SoundEvents.NOTE_BLOCK_HARP.value();
+      float[] notes = {0.75F,0.94494F,1.123F,1.5F,1.684F,1.888F};
+      Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, style == 3 ? 1F : notes[Math.min(count-1,5)],0.6F));
+   }
+
    public static void info(String text) {
       Minecraft mc = Minecraft.getInstance();
       if (mc.gui != null) {
@@ -46,6 +53,8 @@ public final class Fx {
          sound(Fx.Sfx.ERROR);
       }
    }
+
+   public static String readClipboard() { return Minecraft.getInstance().keyboardHandler.getClipboard(); }
 
    public static void clipboard(String s) {
       Minecraft.getInstance().keyboardHandler.setClipboard(s);

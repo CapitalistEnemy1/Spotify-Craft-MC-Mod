@@ -1,0 +1,10 @@
+// Share the baked textures across all selected dashboard targets.
+tasks.register('menuTextures', Exec) {
+    def source = file('shared/resources/assets/neonlyrics/textures/gui')
+    def output = layout.buildDirectory.dir('menuResources')
+    inputs.file('ci/MenuTextures.java')
+    inputs.files(fileTree(source) { include '*.png' })
+    outputs.dir(output)
+    commandLine new File(System.getProperty('java.home'), 'bin/java'), '-Djava.awt.headless=true',
+        'ci/MenuTextures.java', source, output.get().dir('assets/neonlyrics/textures/gui/finish').asFile
+}

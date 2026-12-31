@@ -60,6 +60,22 @@ public class RadioBlacklistScreen extends class_437 {
 
    }
 
+   @Override
+   public void method_25420(class_332 g, int mx, int my, float delta) {
+      int w=this.field_22789, h=this.field_22790;
+      int accent=dev.neonlyrics.hud.Theme.accent();
+      int surface=dev.neonlyrics.hud.Gfx.lerpColor(0x07090f,accent,.105F);
+      dev.neonlyrics.hud.Gfx.rect(g,0,0,w,h,0x030509,.76F);
+      if(w<80 || h<64) return;
+      dev.neonlyrics.hud.Gfx.aaRound(g,5,3,w-10,h-6,10,accent,.42F);
+      dev.neonlyrics.hud.Gfx.aaRound(g,6,4,w-12,h-8,9,surface,.98F);
+      dev.neonlyrics.hud.Gfx.aaRound(g,w/2F-20,5,40,2,1,accent,.95F);
+      for(int j=-2;j<=2;j++) {
+         int height=11-3*Math.abs(j);
+         dev.neonlyrics.hud.Gfx.aaRound(g,22+j*3,16-height*.5F,2,height,1,accent,.93F);
+      }
+   }
+
    public void method_25394(class_332 context, int mouseX, int mouseY, float partialTick) {
       class_12225 coll = context.method_75788();
       coll.method_75763((this.field_22789 - this.field_22793.method_1727(this.field_22785.getString())) / 2, 10, this.field_22785);

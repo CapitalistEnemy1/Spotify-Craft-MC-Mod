@@ -1,0 +1,9 @@
+plugins { id 'java' }
+apply from: rootProject.file('gradle/mod.gradle')
+
+tasks.register('desktopPorts', Exec) {
+    dependsOn 'check'
+    workingDir rootDir
+    environment 'JAVA_HOME', System.getProperty('java.home')
+    commandLine providers.gradleProperty('python').getOrElse(System.getProperty('os.name').startsWith('Windows') ? 'python' : 'python3'), 'ci/ports.py', project.name
+}

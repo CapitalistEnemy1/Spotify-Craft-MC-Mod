@@ -1,5 +1,6 @@
 package dev.neonlyrics.gui;
 
+import dev.neonlyrics.hud.Finish;
 import dev.neonlyrics.NeonLyrics;
 import dev.neonlyrics.config.Config;
 import dev.neonlyrics.hud.Cover;
@@ -47,15 +48,9 @@ final class Dashboard {
    static final Identifier SILK;
    static final Identifier OAK;
    static final Identifier PINE;
-   static final Identifier RIBBON;
    static final int[] advance;
    static final int[][] trees;
-   private double phase;
-   private int backdropFrame;
-   private int baseX;
-   private int baseY;
-   private int backWidth;
-   private int backHeight;
+   private double phase, spacePhase;
    final float[] fades = new float[48];
    float speed;
 
@@ -86,7 +81,8 @@ final class Dashboard {
 
    static void choice(LyricsScreen var0) {
       var0.gStart("Interface", (String)null);
-      var0.segRow("dashboard", "Layout", (String)null, new String[]{"Classic", "Green"}, modern() ? 1 : 0, (var1) -> select(var0, var1 == 0));
+      var0.segRow("dashboard", "Layout", (String)null, new String[]{"Legacy", "Glass UI"}, modern() ? 1 : 0, (var1) -> select(var0, var1 == 0));
+      var0.pickerRow("palette", "Theme", null, Finish.name(NeonLyrics.cfg().palette), -1, () -> Finish.step(-1), () -> Finish.step(1));
       var0.gEnd();
       SettingsIO.rows(var0);
    }
@@ -200,8 +196,18 @@ final class Dashboard {
       return Identifier.fromNamespaceAndPath("neonlyrics", "textures/gui/" + var0 + ".png");
    }
 
-   void glass(Identifier var1, int var2, int var3, int var4, int var5) {
-      this.g.blit(RenderPipelines.GUI_TEXTURED, var1, var2, var3, 0.0F, 0.0F, var4, var5, var4, var5);
+   static void blit(GuiGraphicsExtractor g, Identifier id, int x, int y, float u, float v,
+                    int w, int h, int tw, int th, int tint) {
+      g.blit(RenderPipelines.GUI_TEXTURED, id, x,y,u,v,w,h,tw,th,tint);
+   }
+
+   static void blit(GuiGraphicsExtractor g, Identifier id, int x, int y, float u, float v,
+                    int w, int h, int sw, int sh, int tw, int th, int tint) {
+      g.blit(RenderPipelines.GUI_TEXTURED, id, x,y,u,v,w,h,sw,sh,tw,th,tint);
+   }
+
+   void glass(Identifier id, int x, int y, int w, int h) {
+      Atmosphere.glass(g,id,x,y,w,h);
    }
 
    void card(int var1, int var2, int var3, int var4, boolean var5) {
@@ -210,7 +216,6 @@ final class Dashboard {
       }
 
       this.glass(var4 > var3 ? PLAYER : (var3 > 6 * var4 ? SEARCH : TILE), var1, var2, var3, var4);
-      this.reflection(var1, var2, var3, var4);
    }
 
    int widthOf(String var1) {
@@ -258,23 +263,11 @@ final class Dashboard {
       this.text(var1, var2 - this.widthOf(var1) / 2, var3, var4);
    }
 
-   private void ribbon(int var1, int var2, int var3, int var4, int var5, float var6) {
-      this.g.blit(RenderPipelines.GUI_TEXTURED, RIBBON, var2, var3, (float)(var1 % 8) * 512.0F, (float)(var1 / 8) * 112.0F, var4, var5, 512, 112, 4096, 2016, Gfx.argb(16777215, var6));
-   }
-
-   private void reflection(int var1, int var2, int var3, int var4) {
-      int var5 = Math.max(var1 + 5, this.baseX);
-      int var6 = Math.max(var2 + 5, this.baseY);
-      int var7 = Math.min(var1 + var3 - 5, this.baseX + this.backWidth);
-      int var8 = Math.min(var2 + var4 - 5, this.baseY + this.backHeight);
-      if (var7 > var5 && var8 > var6) {
-         float var9 = 512.0F * (float)(var5 - this.baseX) / (float)this.backWidth;
-         float var10 = 112.0F * (float)(var6 - this.baseY) / (float)this.backHeight;
-         this.g.blit(RenderPipelines.GUI_TEXTURED, RIBBON, var5, var6, (float)(this.backdropFrame % 8 * 512) + var9, (float)(this.backdropFrame / 8 * 112) + var10, var7 - var5, var8 - var6, Math.max(1, Math.round(512.0F * (float)(var7 - var5) / (float)this.backWidth)), Math.max(1, Math.round(112.0F * (float)(var8 - var6) / (float)this.backHeight)), 4096, 2016, Gfx.argb(16777215, 0.13F));
-      }
-   }
-
    void landscape(int var1, int var2, int var3, int var4) {
+      if (Finish.starlight()) {
+         Atmosphere.space(g,var1,var2,var3,var4,spacePhase,true);
+         return;
+      }
       this.glass(VINYL, var1, var2, var3, var4);
       this.g.pose().pushMatrix();
       this.g.pose().translate((float)var1, (float)var2);
@@ -291,7 +284,9 @@ final class Dashboard {
          this.g.pose().popMatrix();
       }
 
-      this.ribbon((int)(this.phase * (double)144.0F), 4, 320, 1592, 244, 0.89F);
+      Atmosphere.waves(g, 5, 303, 1590, 255, phase, .92F);
+      Atmosphere.snow(g,0,0,1600,560,phase,62);
+      Atmosphere.lights(g,phase);
       this.g.pose().popMatrix();
    }
 
@@ -303,7 +298,7 @@ final class Dashboard {
       this.g.pose().pushMatrix();
       this.g.pose().translate((float)var2, (float)var3);
       this.g.pose().scale(var4, var4);
-      this.text(var1, 0, 0, 15269875);
+      this.text(var1, 0, 0, Finish.surface(15269875));
       this.g.pose().popMatrix();
    }
 
@@ -355,13 +350,15 @@ final class Dashboard {
       this.glass(SHELL, var5, var6, var3, var4);
       long var14 = NeonLyrics.cfg().fxMenuAnim ? System.nanoTime() : 0L;
       this.phase = (double)Math.floorMod(var14, 6000000000L) / (double)6.0E9F;
-      this.backdropFrame = (int)(Math.floorMod(var14, 10000000000L) * 144L / 10000000000L);
-      this.baseX = var5 + 3;
-      this.baseY = var6 + var4 * 34 / 100;
-      this.backWidth = var3 - 6;
-      this.backHeight = var4 * 63 / 100;
-      this.ribbon(this.backdropFrame, this.baseX, this.baseY, this.backWidth, this.backHeight, 0.27F);
-      Gfx.rect(this.g, var5 + var9, var6 + 5, 1, var4 - 10, 9283482, 0.24F);
+      double drift = Math.floorMod(var14, 18000000000L) / 18000000000.0;
+      spacePhase = Math.floorMod(var14, 32000000000L)/32000000000.0;
+      if (Finish.starlight()) {
+         Atmosphere.space(g,var5+1,var6+1,var3-2,var4-2,spacePhase,false);
+      } else {
+      Atmosphere.waves(g, var5+4, var6+var4/3, var3-8, var4*63/100, drift, .32F);
+      Atmosphere.snow(g,var5,var6,var3,var4,drift,56);
+      }
+      Gfx.rect(this.g, var5 + var9, var6 + 5, 1, var4 - 10, Finish.surface(9283482), 0.24F);
       this.icon(Icons.Icon.SPOTIFY, var5 + 20, var6 + 21, 15, this.accent);
       this.big("SpotifyCraft", var5 + 34, var6 + 16, 1.22F);
       int var16 = Math.min(94, var4 - 283);
@@ -375,7 +372,7 @@ final class Dashboard {
          this.icon(Icons.Icon.LYRICS, var19, var6 + 39 + (var16 - 14) / 2, 17, this.accent);
       }
 
-      this.center(this.trim(var18.getUser().getName(), var9 - 28), var19, var6 + var16 + 26, 15269875);
+      this.center(this.trim(var18.getUser().getName(), var9 - 28), var19, var6 + var16 + 26, Finish.surface(15269875));
       int var20 = (var4 - 86 - var16) / 9;
 
       for(int var21 = 0; var21 < order.length; ++var21) {
@@ -391,31 +388,31 @@ final class Dashboard {
          }
 
          int var27 = var23 + var20 / 2 - 1;
-         this.icon(icons[var22], var5 + 22 + var26, var27, 9, var24 ? 15269875 : this.accent);
-         this.text(tabs[var22], var5 + 35 + var26, var27 - 4, var24 ? 15269875 : Gfx.lerpColor(11387834, 15269875, var25));
+         this.icon(icons[var22], var5 + 22 + var26, var27, 9, var24 ? Finish.surface(15269875) : this.accent);
+         this.text(tabs[var22], var5 + 35 + var26, var27 - 4, var24 ? Finish.surface(15269875) : Gfx.lerpColor(Finish.surface(11387834), Finish.surface(15269875), var25));
          var1.hit(var5 + 8, var23, var9 - 16, var20 - 2, () -> this.open(var1, var22));
       }
 
       this.light(var5 + 8, var7 - 34, var9 - 16, 25, this.ease(9, var1.in(var5 + 8, var7 - 34, var9 - 16, 25)));
       this.card(var5 + 8, var7 - 34, var9 - 16, 25, false);
-      this.center("Classic UI", var5 + var9 / 2, var7 - 25, 15269875);
+      this.center("Legacy UI", var5 + var9 / 2, var7 - 25, Finish.surface(15269875));
       var1.hit(var5 + 8, var7 - 34, var9 - 16, 25, () -> select(var1, true));
       this.light(var11, var6 + 10, var12, 24, this.ease(10, this.typing || var1.in(var11, var6 + 10, var12, 24)));
       this.card(var11, var6 + 10, var12, 24, false);
-      Gfx.aaCircle(this.g, (float)(var11 + 13), (float)(var6 + 21), 4.0F, 11387834, 1.0F);
-      Gfx.aaCircle(this.g, (float)(var11 + 13), (float)(var6 + 21), 3.0F, 1253404, 1.0F);
+      Gfx.aaCircle(this.g, (float)(var11 + 13), (float)(var6 + 21), 4.0F, Finish.surface(11387834), 1.0F);
+      Gfx.aaCircle(this.g, (float)(var11 + 13), (float)(var6 + 21), 3.0F, Finish.surface(1253404), 1.0F);
 
       for(int var28 = 0; var28 < 4; ++var28) {
-         Gfx.rect(this.g, var11 + 16 + var28, var6 + 24 + var28, 1, 1, 11387834, 1.0F);
+         Gfx.rect(this.g, var11 + 16 + var28, var6 + 24 + var28, 1, 1, Finish.surface(11387834), 1.0F);
       }
 
-      this.text(this.typing ? this.query + "|" : (this.query.isBlank() ? "Search features..." : this.query), var11 + 25, var6 + 18, this.typing ? 15269875 : 11387834);
+      this.text(this.typing ? this.query + "|" : (this.query.isBlank() ? "Search features..." : this.query), var11 + 25, var6 + 18, this.typing ? Finish.surface(15269875) : Finish.surface(11387834));
       var1.hit(var11, var6 + 10, var12, 24, () -> {
          this.open(var1, 8);
          this.typing = true;
       });
       this.text("NOW PLAYING", var13 + 5, var6 + 18, this.accent);
-      this.icon(Icons.Icon.CLOSE, var8 - 20, var6 + 21, 8, var1.in(var8 - 32, var6 + 9, 24, 24) ? 15269875 : 11387834);
+      this.icon(Icons.Icon.CLOSE, var8 - 20, var6 + 21, 8, var1.in(var8 - 32, var6 + 9, 24, 24) ? Finish.surface(15269875) : Finish.surface(11387834));
       int var10001 = var8 - 32;
       int var10002 = var6 + 9;
       Objects.requireNonNull(var1);
@@ -437,26 +434,26 @@ final class Dashboard {
             if (this.matches(var23)) {
                int var24 = var3 + var5 / 9 * var19++;
                this.card(var2, var24, var4, var5 / 9 - 3, var1.in(var2, var24, var4, var5 / 9 - 3));
-               this.text(tabs[var23], var2 + 13, var24 + var5 / 18 - 5, 15269875);
-               this.text(hints[var23], var2 + var4 / 2 - 10, var24 + var5 / 18 - 5, 11387834);
+               this.text(tabs[var23], var2 + 13, var24 + var5 / 18 - 5, Finish.surface(15269875));
+               this.text(hints[var23], var2 + var4 / 2 - 10, var24 + var5 / 18 - 5, Finish.surface(11387834));
                var1.hit(var2, var24, var4, var5 / 9 - 3, () -> this.open(var1, var23));
             }
          }
 
          if (var19 == 0) {
-            this.text("No matching features", var2 + 10, var3 + 12, 11387834);
+            this.text("No matching features", var2 + 10, var3 + 12, Finish.surface(11387834));
          }
 
       } else {
          int var6 = Math.min(var5 * 43 / 100, Math.max(108, Math.round((float)var4 * 0.35F)));
          this.landscape(var2, var3, var4, var6);
          this.big("SpotifyCraft", var2 + 15, var3 + var6 / 2 - 30, 2.32F);
-         this.text("Music in your world", var2 + 16, var3 + var6 / 2 - 3, 15269875);
+         this.text("Music in your world", var2 + 16, var3 + var6 / 2 - 3, Finish.surface(15269875));
          int var7 = var3 + var6 - 31;
          float var8 = this.ease(11, var1.in(var2 + 14, var7, 88, 21));
          this.light(var2 + 14, var7, 88, 21, var8);
          this.glass(ACTIVE, var2 + 14, var7, 88, 21);
-         this.center("Explore radio", var2 + 58, var7 + 7, 15269875);
+         this.center("Explore radio", var2 + 58, var7 + 7, Finish.surface(15269875));
          var1.hit(var2 + 14, var7, 88, 21, () -> this.open(var1, 7));
          this.box(var2 + 2, var3 + var6 + 10, 2, 12, 1, this.accent);
          this.big("Quick Access", var2 + 11, var3 + var6 + 11, 1.16F);
@@ -475,13 +472,13 @@ final class Dashboard {
             this.light(var12, var13, var9, var10, var16);
             this.card(var12, var13, var9, var10, false);
             Gfx.aaCircle(this.g, (float)(var12 + 22), (float)(var13 + var10 / 2), 14.0F, this.accent, 0.08F + var16 * 0.13F);
-            this.icon(icons[var14], var12 + 22, var13 + var10 / 2, 14 + var17, Gfx.lerpColor(15269875, this.accent, var16));
-            this.text(tabs[var14], var12 + 44, var13 + var10 / 2 - 11, 15269875);
-            this.text(this.trim(hints[var14], var9 - 78), var12 + 44, var13 + var10 / 2 + 3, 11387834);
+            this.icon(icons[var14], var12 + 22, var13 + var10 / 2, 14 + var17, Gfx.lerpColor(Finish.surface(15269875), this.accent, var16));
+            this.text(tabs[var14], var12 + 44, var13 + var10 / 2 - 11, Finish.surface(15269875));
+            this.text(this.trim(hints[var14], var9 - 78), var12 + 44, var13 + var10 / 2 + 3, Finish.surface(11387834));
             int var18 = var12 + var9 - 19 + var17;
-            Gfx.aaCircle(this.g, (float)var18, (float)(var13 + var10 / 2), 10.0F, 15269875, 0.12F + var16 * 0.08F);
-            Gfx.aaCircle(this.g, (float)var18, (float)(var13 + var10 / 2), 9.0F, 264201, 0.85F);
-            this.icon(Icons.Icon.CHEVRON, var18, var13 + var10 / 2, 6, Gfx.lerpColor(11387834, this.accent, var16));
+            Gfx.aaCircle(this.g, (float)var18, (float)(var13 + var10 / 2), 10.0F, Finish.surface(15269875), 0.12F + var16 * 0.08F);
+            Gfx.aaCircle(this.g, (float)var18, (float)(var13 + var10 / 2), 9.0F, Finish.surface(264201), 0.85F);
+            this.icon(Icons.Icon.CHEVRON, var18, var13 + var10 / 2, 6, Gfx.lerpColor(Finish.surface(11387834), this.accent, var16));
             this.g.pose().popMatrix();
             var1.hit(var12, var13, var9, var10, () -> this.open(var1, var14));
          }
@@ -519,7 +516,7 @@ final class Dashboard {
       var1.contentH = var1.ly + 4;
       if (var8 > 0) {
          int var9 = Math.max(14, var1.vh * var1.vh / (var1.vh + var8));
-         this.box(var2 + var4 - 3, var1.vy, 2, var1.vh, 1, 1253404);
+         this.box(var2 + var4 - 3, var1.vy, 2, var1.vh, 1, Finish.surface(1253404));
          this.box(var2 + var4 - 3, var1.vy + Math.round((float)(var1.vh - var9) * Math.min(1.0F, var1.scroll / (float)var8)), 2, var9, 1, this.accent);
       }
 
@@ -543,12 +540,12 @@ final class Dashboard {
       }
 
       if (!var6.hasTrack() || !Cover.drawSquare(this.g, var7 - var8 / 2, var3 + 16, var8, 1.0F)) {
-         Gfx.aaCircle(this.g, (float)var7, (float)(var3 + 16 + var8 / 2), (float)(var8 / 2), 264201, 1.0F);
+         Gfx.aaCircle(this.g, (float)var7, (float)(var3 + 16 + var8 / 2), (float)(var8 / 2), Finish.surface(264201), 1.0F);
          this.icon(Icons.Icon.LYRICS, var7, var3 + 16 + var8 / 2, 24, this.accent);
       }
 
-      this.center(this.trim(var6.hasTrack() ? var6.title : "Nothing playing", var4 - 16), var7, var9, 15269875);
-      this.center(this.trim(var6.hasTrack() ? var6.artist : "Choose a station", var4 - 16), var7, var9 + 15, 11387834);
+      this.center(this.trim(var6.hasTrack() ? var6.title : "Nothing playing", var4 - 16), var7, var9, Finish.surface(15269875));
+      this.center(this.trim(var6.hasTrack() ? var6.artist : "Choose a station", var4 - 16), var7, var9 + 15, Finish.surface(11387834));
       int var19 = var3 + var5 - 76;
       int var12 = var4 - 28;
       long var13 = var6.hasTrack() ? Math.max(0L, var6.progressNow(0)) : 0L;
@@ -557,7 +554,7 @@ final class Dashboard {
          var13 = Math.min(var15, var13);
       }
 
-      this.box(var2 + 14, var19, var12, 3, 1, 3232580);
+      this.box(var2 + 14, var19, var12, 3, 1, Finish.surface(3232580));
       if (var15 > 0L) {
          int var17 = (int)((double)var12 * (double)var13 / (double)var15);
          if (var17 > 1) {
@@ -567,16 +564,16 @@ final class Dashboard {
          Gfx.aaCircle(this.g, (float)(var2 + 14 + var17), (float)(var19 + 1), 3.0F, this.accent, 1.0F);
       }
 
-      this.text(this.time(var13), var2 + 14, var19 + 9, 11387834);
-      this.text(this.time(var15), var2 + var4 - 14 - this.widthOf(this.time(var15)), var19 + 9, 11387834);
+      this.text(this.time(var13), var2 + 14, var19 + 9, Finish.surface(11387834));
+      this.text(this.time(var15), var2 + var4 - 14 - this.widthOf(this.time(var15)), var19 + 9, Finish.surface(11387834));
       int var20 = var3 + var5 - 30;
       if (!var6.hasTrack()) {
          this.box(var7 - 48, var20 - 12, 96, 24, 10, this.accent);
-         this.center("Open radio", var7, var20 - 4, 264201);
+         this.center("Open radio", var7, var20 - 4, Finish.surface(264201));
          var1.hit(var7 - 48, var20 - 12, 96, 24, () -> this.open(var1, 7));
       } else {
          if (var19 - var9 > 58 && var6.lyricsState == NowPlaying.LyricsState.SYNCED) {
-            int var18 = var6.lineIndex(var6.progressNow(NeonLyrics.cfg().lyricsOffsetMs));
+            int var18 = var6.lineIndex(var6.progressNow(NeonLyrics.cfg().lyricsOffsetMs + 120));
             if (var18 >= 0 && var18 < var6.lines.size()) {
                this.center(this.trim(((NowPlaying.Line)var6.lines.get(var18)).text(), var4 - 18), var7, var9 + 36, this.accent);
             }
@@ -585,9 +582,9 @@ final class Dashboard {
          float var21 = this.ease(17, var1.in(var7 - 15, var20 - 15, 30, 30));
          Gfx.aaCircle(this.g, (float)var7, (float)var20, 18.0F + var21 * 3.0F, this.accent, 0.13F + var21 * 0.16F);
          Gfx.aaCircle(this.g, (float)var7, (float)var20, 15.0F + var21 * 2.0F, this.accent, 1.0F);
-         this.icon(var6.playing ? Icons.Icon.PAUSE : Icons.Icon.PLAY, var7, var20, 10, 264201);
-         this.icon(Icons.Icon.PREV, var7 - 38, var20, 9 + Math.round(3.0F * this.ease(18, var1.in(var7 - 51, var20 - 13, 26, 26))), 15269875);
-         this.icon(Icons.Icon.NEXT, var7 + 38, var20, 9 + Math.round(3.0F * this.ease(19, var1.in(var7 + 25, var20 - 13, 26, 26))), 15269875);
+         this.icon(var6.playing ? Icons.Icon.PAUSE : Icons.Icon.PLAY, var7, var20, 10, Finish.surface(264201));
+         this.icon(Icons.Icon.PREV, var7 - 38, var20, 9 + Math.round(3.0F * this.ease(18, var1.in(var7 - 51, var20 - 13, 26, 26))), Finish.surface(15269875));
+         this.icon(Icons.Icon.NEXT, var7 + 38, var20, 9 + Math.round(3.0F * this.ease(19, var1.in(var7 + 25, var20 - 13, 26, 26))), Finish.surface(15269875));
          var1.hit(var7 - 15, var20 - 15, 30, 30, () -> SpotifyClient.control(SpotifyClient.Cmd.PLAYPAUSE));
          var1.hit(var7 - 51, var20 - 13, 26, 26, () -> SpotifyClient.control(SpotifyClient.Cmd.PREVIOUS));
          var1.hit(var7 + 25, var20 - 13, 26, 26, () -> SpotifyClient.control(SpotifyClient.Cmd.NEXT));
@@ -609,7 +606,6 @@ final class Dashboard {
       SILK = asset("silk");
       OAK = asset("oak0");
       PINE = asset("oak1");
-      RIBBON = asset("ribbon");
       advance = new int[]{18, 19, 23, 59, 42, 59, 54, 12, 28, 28, 35, 40, 15, 40, 15, 29, 50, 24, 42, 43, 45, 44, 45, 39, 44, 45, 16, 17, 40, 40, 40, 38, 73, 49, 44, 52, 50, 41, 39, 55, 50, 18, 37, 44, 39, 62, 51, 56, 43, 56, 44, 42, 41, 48, 49, 71, 45, 43, 40, 24, 29, 24, 46, 49, 16, 40, 46, 42, 46, 42, 25, 41, 42, 18, 18, 38, 17, 65, 42, 43, 46, 46, 28, 37, 29, 42, 39, 56, 37, 41, 34, 32, 18, 32, 40};
       trees = new int[][]{{738, 485, 94}, {802, 510, 127}, {865, 477, 167}, {950, 456, 110}, {1016, 463, 158}, {1092, 463, 102}, {1176, 480, 90}, {1274, 503, 141}, {1344, 508, 189}, {1426, 491, 129}, {1500, 470, 172}};
    }

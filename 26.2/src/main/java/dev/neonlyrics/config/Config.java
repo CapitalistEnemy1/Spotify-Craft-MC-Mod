@@ -9,6 +9,12 @@ import java.util.Map;
 
 public class Config {
    public int accent = 0;
+   // Read old saves once. Null fields are omitted by Gson on the next save.
+   private Boolean spaceBackground, spaceBanner;
+   public int capeDesign, wingDesign;
+   public int backStyle, buddy, palette, cameraMode, killSound;
+   public float barX = 0.5F, barY = 0.0F;
+   public boolean titleCards, bassZoom, killCam, killBanner, rampage, afkCinema, alwaysBoost;
    public boolean rgbAccent = false;
    public boolean blur = true;
    public boolean particles = false;
@@ -102,6 +108,20 @@ public class Config {
    public boolean classicMenu;
 
    public void clamp() {
+      backStyle = Math.clamp(backStyle, 0, 3);
+      buddy = Math.clamp(buddy, 0, 2);
+      if (Boolean.TRUE.equals(spaceBackground) || Boolean.TRUE.equals(spaceBanner)) {
+         palette = dev.neonlyrics.hud.Finish.STARLIGHT;
+         rgbAccent = false;
+      }
+      spaceBackground = spaceBanner = null;
+      palette = Math.clamp(palette, 0, dev.neonlyrics.hud.Finish.STARLIGHT);
+      capeDesign = Math.clamp(capeDesign,0,5);
+      wingDesign = Math.clamp(wingDesign,0,3);
+      cameraMode = Math.clamp(cameraMode, 0, 2);
+      killSound = Math.clamp(killSound, 0, 3);
+      barX = Math.clamp(barX, 0F, 1F);
+      barY = Math.clamp(barY, 0F, 1F);
       this.deathFx = Math.max(0, Math.min(3, this.deathFx));
       if (this.styleVersion < 2 && this.spotifyClientId != null && !this.spotifyClientId.isBlank()) {
          this.spotifyMode = 1;
@@ -127,7 +147,7 @@ public class Config {
       }
 
       this.spotifyMode = Math.max(0, Math.min(1, this.spotifyMode));
-      this.rgbAccent = false;
+
       int fonts = Gfx.FONT_IDS.length;
       this.uiFont = Math.max(0, Math.min(fonts, this.uiFont));
       this.lyricsFont = Math.max(0, Math.min(fonts - 1, this.lyricsFont));
@@ -166,7 +186,7 @@ public class Config {
          this.translateTo = "de";
       }
 
-      if (this.sky >= 20) {
+      if (this.sky >= 20 && this.sky < SkyPreset.MINT_HORIZON.ordinal()) {
          this.sky = SkyPreset.INFERNO.ordinal();
       }
 

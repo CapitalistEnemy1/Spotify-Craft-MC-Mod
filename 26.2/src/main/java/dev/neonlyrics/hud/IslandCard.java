@@ -40,8 +40,6 @@ final class IslandCard {
          boolean var7 = var2.lyricsIsland && var5 != null && var5.hasTrack() && !var6;
          if (!var7) {
             Island.renderIslandOld(var0, var1, var2);
-         } else if (var2.islandBig) {
-            Island.renderIslandOld(var0, var1, var2);
          } else {
             float var8 = Gfx.alpha;
 
@@ -109,13 +107,13 @@ final class IslandCard {
          }
 
          Gfx.aaRound(var0, (float)var16 - 0.75F, (float)var17 - 0.75F, (float)var13 + 1.5F, (float)var14 + 1.5F, var15 + 0.75F, var9, 0.5F);
-         Gfx.aaRound(var0, (float)var16, (float)var17, (float)var13, (float)var14, var15, 726803, 0.94F);
+         Gfx.aaRound(var0, (float)var16, (float)var17, (float)var13, (float)var14, var15, Finish.surface(726803), 0.94F);
          byte var58 = 7;
          byte var20 = 28;
          int var21 = var16 + var58;
          int var22 = var17 + 6;
          if (!Cover.drawSquare(var0, var21, var22, var20, 1.0F)) {
-            Gfx.aaRound(var0, (float)var21, (float)var22, (float)var20, (float)var20, 6.0F, Gfx.lerpColor(var9, 726803, 0.65F), 1.0F);
+            Gfx.aaRound(var0, (float)var21, (float)var22, (float)var20, (float)var20, 6.0F, Gfx.lerpColor(var9, Finish.surface(726803), 0.65F), 1.0F);
             Gfx.aaCircle(var0, (float)var21 + (float)var20 / 2.0F, (float)var22 + (float)var20 / 2.0F, 5.0F, var9, 0.8F);
          }
 
@@ -139,10 +137,10 @@ final class IslandCard {
          Gfx.aaRound(var0, var23, var34, Math.max(var35, var25 * var33), var35, var35 / 2.0F, var9, 1.0F);
          Gfx.aaCircle(var0, var23 + var25 * var33, var34 + var35 / 2.0F, 3.4F, 16777215, 1.0F);
          float var36 = (float)(var17 + 32);
-         txt(var0, fmt(var29), var23, var36, 8826011, 0.9F, false);
+         txt(var0, fmt(var29), var23, var36, Finish.surface(8826011), 0.9F, false);
          if (var31 > 0L) {
             String var37 = "-" + fmt(Math.max(0L, var31 - var29));
-            txt(var0, var37, var24 - tw(var37), var36, 8826011, 0.9F, false);
+            txt(var0, var37, var24 - tw(var37), var36, Finish.surface(8826011), 0.9F, false);
          }
 
          float var59 = (float)(var17 + 41);
@@ -170,7 +168,7 @@ final class IslandCard {
             float var64 = var60 - 4.0F;
             if (!var3.playing) {
                String var46 = "Paused";
-               txt(var0, var46, (float)var11 - tw(var46) / 2.0F, var64, 8826011, 0.9F, false);
+               txt(var0, var46, (float)var11 - tw(var46) / 2.0F, var64, Finish.surface(8826011), 0.9F, false);
             } else if (var3.lyricsState != NowPlaying.LyricsState.NOT_FOUND && var3.lyricsState != NowPlaying.LyricsState.NONE) {
                for(int var68 = 0; var68 < 3; ++var68) {
                   float var47 = 0.5F + 0.5F * (float)Math.sin((double)var4 / (double)300.0F - (double)var68 * 0.9);
@@ -178,7 +176,7 @@ final class IslandCard {
                }
             } else {
                String var67 = "No synced lyrics";
-               txt(var0, var67, (float)var11 - tw(var67) / 2.0F, var64, 8826011, 0.75F, false);
+               txt(var0, var67, (float)var11 - tw(var67) / 2.0F, var64, Finish.surface(8826011), 0.75F, false);
             }
          }
 
@@ -198,7 +196,7 @@ final class IslandCard {
                try {
                   var0.pose().translate((float)Math.round((float)var11), (float)Math.round((float)(var17 + var14 + 4)));
                   var0.pose().scale(0.85F, 0.85F);
-                  Gfx.center(var0, Gfx.ellipsize(var61, Math.round((float)var13 / 0.85F)), 0, 0, 13035221, 0.9F, true);
+                  Gfx.center(var0, Gfx.ellipsize(var61, Math.round((float)var13 / 0.85F)), 0, 0, Finish.surface(13035221), 0.9F, true);
                } finally {
                   var0.pose().popMatrix();
                }
@@ -227,7 +225,7 @@ final class IslandCard {
                var51[var52] = (float)var18 + 0.5F + (float)Math.sin(var53) * 3.0F;
             }
 
-            Gfx.aaStroke(var0, var50, var51, 1.1F, 8826011, 0.9F);
+            Gfx.aaStroke(var0, var50, var51, 1.1F, Finish.surface(8826011), 0.9F);
             String var71 = Integer.toString(var48);
             Gfx.textBold(var0, var71, var63 + 9, var18 - 4, 16777215, 0.95F, true);
             int var72 = var63 + 9 + Gfx.w(var71, Gfx.BOLD) + 5;
@@ -241,7 +239,7 @@ final class IslandCard {
          }
 
          if (var2.showFps) {
-            Gfx.text(var0, var1.getFps() + " fps", var63, var18 - 4, 8826011, 0.85F, true);
+            Gfx.text(var0, var1.getFps() + " fps", var63, var18 - 4, Finish.surface(8826011), 0.85F, true);
          }
 
       }
