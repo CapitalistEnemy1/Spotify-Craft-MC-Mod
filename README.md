@@ -6,21 +6,21 @@ SpotifyCraft is a **free, client-side Minecraft mod**. Press **`J`** to open the
 
 [⬇️ Downloads](https://github.com/CapitalistEnemy1/Spotify-Craft-MC-Mod/releases) · [🧰 Installation](#-installation) · [⌨️ Keybinds](#-default-keybinds) · [🐛 Report an issue](https://github.com/CapitalistEnemy1/Spotify-Craft-MC-Mod/issues)
 
-## V23 · Listen Together private beta
+## v5.0.0 · Listen Together private beta
 
 Go to **J → Spotify → Listen Together**. **Host party** creates a room and copies a code. Send it privately to friends. Friends copy the invite and choose **Join & Follow** to follow the host in their own Spotify desktop app in Automatic mode. The mod requests track changes, pause, resume and position corrections without using Spotify's paid playback API. Some devices require pressing Play or selecting a track manually. Host Auto-match sends song metadata to ListenBrainz Labs when you choose **Host party**. Use **Host manually** to opt out. Hosts can see the last sync status beside each guest. **Watch only** joins without playback control. Click the song or **Sync now** to start following. Party faces appear in the top left.
 
-V23 clears old sync confirmations when the host switches tracks or seeks. Let the host control skips. Guests who want to change songs independently should choose **Stop following**. Press **Sync now** once and allow time for Spotify to respond.
+v5.0.0 clears old sync confirmations when the host switches tracks or seeks. Let the host control skips. Guests who want to change songs independently should choose **Stop following**. Press **Sync now** once and allow time for Spotify to respond.
 
 This update also aligns lyric display timing, reduces entrance delays and applies LRC offsets.
 
-[Party guide and privacy notes](V23.md) · Uses the public EMQX test relay with encrypted party messages. No server setup is required.
+[Party guide and privacy notes](v5.0.0.md) · Uses the public EMQX test relay with encrypted party messages. No server setup is required.
 
 ## Desktop lyrics
 
-Use **J → Menu → Layout → Legacy** to restore the original side panel. V17 adds desktop playback recovery, a timed lyrics clipboard option, a lyric timing reset and a diagnostics button. Follow the [macOS and Linux test guide](V23.md) if Spotify lyrics are missing.
+Use **J → Menu → Layout → Legacy** to restore the original side panel. v5.0.0 adds desktop playback recovery, a timed lyrics clipboard option, a lyric timing reset and a diagnostics button. Follow the [macOS and Linux test guide](v5.0.0.md) if Spotify lyrics are missing.
 
-[Installation and player shortcuts](V23.md) · Eight Fabric builds and experimental Forge and NeoForge clients for seven Minecraft 26.x releases, including 26.4.1.
+[Installation and player shortcuts](v5.0.0.md) · Eight Fabric builds and experimental Forge and NeoForge clients for seven Minecraft 26.x releases, including 26.4.1.
 
 **J → Spotify** now includes a sleep timer for music and Radio, plus a list of your last 12 detected songs. Search for a recent song, copy the list, or clear it.
 
@@ -39,14 +39,14 @@ Find the finished file in `26.1.2/build/libs/`. Omit the `-Pmc` argument to buil
 
 ## ✨ Features
 
-- 🎤 **Sky Lyrics** – Display synced lyrics above your Minecraft world. Customise their font, size, colour, glow and animation.
-- 🎵 **Music Controls** – View your current track and control playback from Minecraft.
-- 📻 **Internet Radio** – Search and listen to thousands of stations (26.x builds).
-- 🖥️ **Redesigned Dashboard** – A new interface with Now Playing, quick access and customisable layouts (26.x builds).
-- 🌌 **Custom Skies** – Choose from 31 presets plus Custom on 26.x, including Mint Horizon, Winter Glass and Plum Rain.
-- 🎧 **Cosmetics & HUD** – Customise your hotbar, crosshair and player cosmetics.
-- ⚔️ **Chill & PvP Profiles** – Switch profiles with `F8`.
-- ⚙️ **Settings Import/Export** – Back up and transfer your settings (26.x builds).
+* 🎤 **Sky Lyrics** – Display synced lyrics above your Minecraft world. Customise their font, size, colour, glow and animation.
+* 🎵 **Music Controls** – View your current track and control playback from Minecraft.
+* 📻 **Internet Radio** – Search and listen to thousands of stations (26.x builds).
+* 🖥️ **Redesigned Dashboard** – A new interface with Now Playing, quick access and customisable layouts (26.x builds).
+* 🌌 **Custom Skies** – Choose from 31 presets plus Custom on 26.x, including Mint Horizon, Winter Glass and Plum Rain.
+* 🎧 **Cosmetics & HUD** – Customise your hotbar, crosshair and player cosmetics.
+* ⚔️ **Chill & PvP Profiles** – Switch profiles with `F8`.
+* ⚙️ **Settings Import/Export** – Back up and transfer your settings (26.x builds).
 
 ## What's new on 26.x
 
@@ -118,7 +118,7 @@ Download the JAR that matches your Minecraft version from the [Releases page](ht
 
 ## 🧰 Installation
 
-For Forge and NeoForge use the [V23 guide](V23.md). For Fabric follow these steps.
+For Forge and NeoForge use the [v5.0.0 guide](v5.0.0.md). For Fabric follow these steps.
 
 1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft version.
 2. Download the matching [Fabric API](https://modrinth.com/mod/fabric-api).
@@ -141,20 +141,20 @@ Change keybinds in **Options → Controls → Key Binds**.
 
 ## 🎧 Supported services
 
-- **Spotify** – Free and Premium accounts. Web API playback controls require Premium.
-- **Apple Music** – Currently not working.
-- **Internet Radio** – Available in 26.x builds and works independently of Spotify.
-- **YouTube Music** – Currently not working.
+* **Spotify** – Free and Premium accounts. Web API playback controls require Premium.
+* **Apple Music** – Currently not working.
+* **Internet Radio** – Available in 26.x builds and works independently of Spotify.
+* **YouTube Music** – Currently not working.
 
 Lyrics are provided by [LRCLIB](https://lrclib.net/). Synced lyrics are only available when a matching timed entry exists.
 
 ## 🔗 Links
 
-- [GitHub Releases](https://github.com/CapitalistEnemy1/Spotify-Craft-MC-Mod/releases)
-- [Main project repository](https://github.com/CapitalistEnemy1/Spotify-Craft-)
-- [Source and build repository](https://github.com/CapitalistEnemy1/Spotify-Craft-MC-Mod)
-- [Radio Browser](https://www.radio-browser.info/)
-- [Report bugs or request features](https://github.com/CapitalistEnemy1/Spotify-Craft-MC-Mod/issues)
+* [GitHub Releases](https://github.com/CapitalistEnemy1/Spotify-Craft-MC-Mod/releases)
+* [Main project repository](https://github.com/CapitalistEnemy1/Spotify-Craft-)
+* [Source and build repository](https://github.com/CapitalistEnemy1/Spotify-Craft-MC-Mod)
+* [Radio Browser](https://www.radio-browser.info/)
+* [Report bugs or request features](https://github.com/CapitalistEnemy1/Spotify-Craft-MC-Mod/issues)
 
 ## Virus check
 
@@ -162,15 +162,12 @@ You can inspect the code here and build your own JAR. Scan the exact file you pl
 
 <img width="1833" height="151" alt="non-malware-proof" src="https://github.com/user-attachments/assets/5d9c2e1e-09c2-4daa-8b2a-0e0d886854ca" />
 
-
 <img width="1829" height="145" alt="no-malware-bat2" src="https://github.com/user-attachments/assets/b54187ac-62de-4c4d-87f8-0b831beb5ef3" />
-
 
 ## 📜 Licence & disclaimer
 
 SpotifyCraft is listed under the [MIT Licence](LICENSE). The bundled radio player is based on AnonBOTpl's Fabric Radio Mod.
 
 SpotifyCraft is an unofficial fan project and is not affiliated with, endorsed by or sponsored by Spotify AB, Mojang or Microsoft. All trademarks belong to their respective owners.
-
 
 **💚 Enjoy the music, and happy crafting!**
