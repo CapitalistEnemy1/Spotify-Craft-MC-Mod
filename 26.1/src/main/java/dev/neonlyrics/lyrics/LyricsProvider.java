@@ -27,60 +27,24 @@ public final class LyricsProvider {
       return (List)CACHE.get(trackId);
    }
 
-   public static List<NowPlaying.Line> fetch(String trackId, String title, String artist, String album, long durationMs) throws Exception {
-      List<NowPlaying.Line> c = cached(trackId);
-      if (c != null) {
-         return c;
-      } else {
-         String synced = null;
-         String var10000 = enc(title);
-         String url = "https://lrclib.net/api/get?track_name=" + var10000 + "&artist_name=" + enc(artist) + (album != null && !album.isBlank() ? "&album_name=" + enc(album) : "") + (durationMs > 0L ? "&duration=" + Math.round((double)durationMs / (double)1000.0F) : "");
-         Http.Response r = Http.get(url, Map.of());
-         if (r.code() == 200) {
-            JsonObject o = JsonParser.parseString(r.body()).getAsJsonObject();
-            synced = str(o, "syncedLyrics");
-         }
+   static synchronized void forget(String id) { CACHE.remove(id); }
 
-         if (synced == null) {
-            String clean = title.replaceAll("\\s*[-–]\\s.*$", "").replaceAll("\\s*[(\\[].*?[)\\]]", "").trim();
-            Http.Response s = Http.get("https://lrclib.net/api/search?track_name=" + enc(clean) + "&artist_name=" + enc(artist), Map.of());
-            if (s.code() == 200) {
-               JsonArray arr = JsonParser.parseString(s.body()).getAsJsonArray();
-               double best = Double.MAX_VALUE;
-
-               for(JsonElement e : arr) {
-                  JsonObject o = e.getAsJsonObject();
-                  String sl = str(o, "syncedLyrics");
-                  if (sl != null) {
-                     double d = durationMs <= 0L ? (double)0.0F : (o.has("duration") && !o.get("duration").isJsonNull() ? Math.abs(o.get("duration").getAsDouble() - (double)durationMs / (double)1000.0F) : (double)30.0F);
-                     if (d < best && d < (double)8.0F) {
-                        best = d;
-                        synced = sl;
-                     }
-                  }
-               }
-            }
-         }
-
-         List<NowPlaying.Line> lines = synced == null ? null : parse(synced);
-         if (lines != null && lines.isEmpty()) {
-            lines = null;
-         }
-
-         synchronized(LyricsProvider.class) {
-            CACHE.put(trackId, lines == null ? Collections.emptyList() : lines);
-            if (CACHE.size() > 60) {
-               CACHE.clear();
-            }
-
-            return lines;
-         }
+   public static List<NowPlaying.Line> fetch(String trackId,String title,String artist,String album,long durationMs) throws Exception {
+      var existing=cached(trackId);
+      if(existing!=null) return existing;
+      var lines=LyricLookup.find(title,artist,album,durationMs,url->Http.get(url,Map.of()));
+      if(lines!=null) synchronized(LyricsProvider.class) {
+         if(CACHE.size()>=60) CACHE.clear();
+         CACHE.put(trackId,lines);
       }
+      return lines;
    }
 
    public static List<NowPlaying.Line> parse(String lrc) {
       List<NowPlaying.Line> out = new ArrayList();
 
+      Matcher offsetTag=Pattern.compile("(?im)^\\s*\\[offset:\\s*([+-]?\\d{1,7})\\s*\\]").matcher(lrc);
+      long offset=offsetTag.find()?Long.parseLong(offsetTag.group(1)):0;
       for(String raw : lrc.split("\\r?\\n")) {
          Matcher m = LRC.matcher(raw);
          List<Long> times = new ArrayList();
@@ -96,7 +60,10 @@ public final class LyricsProvider {
             String text = raw.substring(end).trim();
 
             for(long t : times) {
-               out.add(text.indexOf(60) >= 0 ? enhancedLine(t, text) : line(t, text));
+               NowPlaying.Line ln=text.indexOf(60)>=0?enhancedLine(t,text):line(t,text);
+               long[] wt=ln.wordTimes();
+               if(wt!=null)for(int j=0;j<wt.length;j++)wt[j]=Math.max(0L,wt[j]-offset);
+               out.add(new NowPlaying.Line(Math.max(0L,t-offset),ln.text(),ln.words(),wt));
             }
          }
       }
@@ -149,7 +116,7 @@ public final class LyricsProvider {
    }
 
    public static NowPlaying.Line line(long t, String text) {
-      String[] words = text.isBlank() ? new String[0] : text.trim().split("\\s+");
+      String[] words = LyricWords.split(text);
       return new NowPlaying.Line(t, text, words);
    }
 

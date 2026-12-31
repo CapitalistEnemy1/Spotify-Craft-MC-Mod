@@ -202,7 +202,7 @@ public class SpotifyTutorialScreen extends class_437 {
                ty += 11;
             }
 
-            if (LocalMedia.WINDOWS) {
+            if (LocalMedia.supported()) {
                this.button(g, "useauto" + live, lx, ty + 6, 150, 16, Fx.t("neonlyrics.tut.useauto"), 6022299, true, () -> {
                   SpotifyClient.setMode(0);
                   this.method_25419();

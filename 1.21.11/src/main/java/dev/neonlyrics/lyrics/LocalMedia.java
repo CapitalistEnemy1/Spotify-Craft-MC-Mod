@@ -30,7 +30,8 @@ public final class LocalMedia {
    private static long lastCover;
    public static final boolean WINDOWS;
    public static volatile boolean exactTime;
-   private static final String SCRIPT = "$ErrorActionPreference = 'Stop'\n[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false\nfunction Out-Line($l) { try { [Console]::Out.WriteLine($l); [Console]::Out.Flush() } catch { exit } }\n$mgr = $null\ntry {\n  Add-Type -AssemblyName System.Runtime.WindowsRuntime\n  $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]\n  function Await($op, $type) { $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); $null = $t.Wait(-1); $t.Result }\n  $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime]\n  $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties,Windows.Media.Control,ContentType=WindowsRuntime]\n  $mgr = Await ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])\n  [Console]::Error.WriteLine('mediensteuerung ok')\n} catch { [Console]::Error.WriteLine('mediensteuerung fehlt: ' + $_) }\nfunction FromSession($s) {\n  $p = Await ($s.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])\n  if ($null -eq $p -or [string]::IsNullOrEmpty($p.Title)) { return $null }\n  $tl = $s.GetTimelineProperties()\n  $playing = ($s.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing')\n  $pos = $tl.Position.TotalMilliseconds\n  $dur = $tl.EndTime.TotalMilliseconds\n  if ($dur -le 0) { $pos = -1 }\n  elseif ($playing) {\n    $d = ([DateTimeOffset]::Now - $tl.LastUpdatedTime).TotalMilliseconds\n    if ($d -gt 0 -and $d -lt $dur) { $pos += $d }\n  }\n  # Albumcover einmal pro Song als Datei ablegen\n  $key = [string]$p.Title + '|' + [string]$p.Artist\n  if ($key -ne $script:coverKey) {\n    $script:coverKey = $key\n    try {\n      if ($null -ne $p.Thumbnail) {\n        $rs = Await ($p.Thumbnail.OpenReadAsync()) ([Windows.Storage.Streams.IRandomAccessStreamWithContentType])\n        $ns = [System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($rs)\n        $fs = [System.IO.File]::Create($coverFile)\n        $ns.CopyTo($fs); $fs.Close(); $ns.Close()\n        $script:coverId++\n      } else { $script:coverId = -[Math]::Abs($script:coverId) - 1 }\n    } catch { $script:coverId = -[Math]::Abs($script:coverId) - 1 }\n  }\n  return [ordered]@{ app = [string]$s.SourceAppUserModelId; title = [string]$p.Title; artist = [string]$p.Artist; album = [string]$p.AlbumTitle; pos = [long]$pos; dur = [long]$dur; playing = $playing; cover = $script:coverId }\n}\nfunction FromWindow {\n  # Ersatz: Fenstertitel der Spotify-App (\"Kuenstler - Titel\"). Pausiert steht dort nur \"Spotify\".\n  $p = Get-Process -Name Spotify -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like '* - *' } | Select-Object -First 1\n  if ($null -eq $p) { return $null }\n  $t = $p.MainWindowTitle; $i = $t.IndexOf(' - ')\n  return [ordered]@{ app = 'Spotify.exe'; title = $t.Substring($i + 3); artist = $t.Substring(0, $i); album = ''; pos = -1; dur = 0; playing = $true }\n}\n$cmdFile = Join-Path $PSScriptRoot 'spotify-cmd.txt'\n$coverFile = Join-Path $PSScriptRoot 'cover.img'\n$script:coverKey = ''\n$script:coverId = 0\ntry { $null = [Windows.Storage.Streams.IRandomAccessStreamWithContentType,Windows.Storage.Streams,ContentType=WindowsRuntime] } catch {}\nfunction Do-Command($cmd) {\n  $done = $false\n  try {\n    if ($null -ne $mgr) {\n      $s = $null\n      foreach ($x in $mgr.GetSessions()) { if ($x.SourceAppUserModelId -like '*Spotify*') { $s = $x; break } }\n      if ($null -eq $s) { $s = $mgr.GetCurrentSession() }\n      if ($null -ne $s) {\n        if ($cmd -eq 'next') { $done = Await ($s.TrySkipNextAsync()) ([bool]) }\n        elseif ($cmd -eq 'previous') { $done = Await ($s.TrySkipPreviousAsync()) ([bool]) }\n        elseif ($cmd -eq 'playpause') { $done = Await ($s.TryTogglePlayPauseAsync()) ([bool]) }\n      }\n    }\n  } catch { [Console]::Error.WriteLine('befehl fehlgeschlagen: ' + $_) }\n  if (-not $done) {\n    # Ersatz: Medientaste druecken (176 = naechster, 177 = vorheriger, 179 = Play/Pause)\n    $key = 0\n    if ($cmd -eq 'next') { $key = 176 } elseif ($cmd -eq 'previous') { $key = 177 } elseif ($cmd -eq 'playpause') { $key = 179 }\n    if ($key -ne 0) { try { (New-Object -ComObject WScript.Shell).SendKeys([string][char]$key) } catch {} }\n  }\n}\nwhile ($true) {\n  $o = $null\n  try {\n    if ($null -ne $mgr) {\n      foreach ($x in $mgr.GetSessions()) { if ($x.SourceAppUserModelId -like '*Spotify*') { $o = FromSession $x; break } }\n    }\n    if ($null -eq $o) { $o = FromWindow }\n    if ($null -eq $o -and $null -ne $mgr) { $c = $mgr.GetCurrentSession(); if ($null -ne $c) { $o = FromSession $c } }\n  } catch { [Console]::Error.WriteLine('fehler: ' + $_) }\n  if ($null -eq $o) { Out-Line '{}' } else { Out-Line ($o | ConvertTo-Json -Compress) }\n  for ($w = 0; $w -lt 5; $w++) {\n    if (Test-Path -LiteralPath $cmdFile) {\n      $cmd = ''\n      try { $cmd = (Get-Content -LiteralPath $cmdFile -Raw).Trim(); Remove-Item -LiteralPath $cmdFile -Force } catch {}\n      Do-Command $cmd\n      break\n    }\n    Start-Sleep -Milliseconds 100\n  }\n}\n";
+   static volatile String partyAlbum="";
+   private static final String SCRIPT = "$ErrorActionPreference = 'Stop'\n[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false\nfunction Out-Line($l) { try { [Console]::Out.WriteLine($l); [Console]::Out.Flush() } catch { exit } }\n$mgr = $null\ntry {\n  Add-Type -AssemblyName System.Runtime.WindowsRuntime\n  $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]\n  function Await($op, $type) { $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); $null = $t.Wait(-1); $t.Result }\n  $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime]\n  $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties,Windows.Media.Control,ContentType=WindowsRuntime]\n  $mgr = Await ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])\n  [Console]::Error.WriteLine('mediensteuerung ok')\n} catch { [Console]::Error.WriteLine('mediensteuerung fehlt: ' + $_) }\nfunction FromSession($s) {\n  $p = Await ($s.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])\n  if ($null -eq $p -or [string]::IsNullOrEmpty($p.Title)) { return $null }\n  $measured = [DateTimeOffset]::Now.ToUnixTimeMilliseconds()\n  $tl = $s.GetTimelineProperties()\n  $playing = ($s.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing')\n  $pos = $tl.Position.TotalMilliseconds\n  $dur = $tl.EndTime.TotalMilliseconds\n  if ($dur -le 0 -and $pos -le 0) { $pos = -1 }\n  elseif ($playing) {\n    $d = ([DateTimeOffset]::Now - $tl.LastUpdatedTime).TotalMilliseconds\n    if ($d -gt 0 -and $d -lt $dur) { $pos += $d }\n  }\n  # Albumcover einmal pro Song als Datei ablegen\n  $key = [string]$p.Title + '|' + [string]$p.Artist\n  if ($key -ne $script:coverKey) {\n    $script:coverKey = $key\n    try {\n      if ($null -ne $p.Thumbnail) {\n        $rs = Await ($p.Thumbnail.OpenReadAsync()) ([Windows.Storage.Streams.IRandomAccessStreamWithContentType])\n        $ns = [System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($rs)\n        $fs = [System.IO.File]::Create($coverFile)\n        $ns.CopyTo($fs); $fs.Close(); $ns.Close()\n        $script:coverId++\n      } else { $script:coverId = -[Math]::Abs($script:coverId) - 1 }\n    } catch { $script:coverId = -[Math]::Abs($script:coverId) - 1 }\n  }\n  return [ordered]@{ app = [string]$s.SourceAppUserModelId; title = [string]$p.Title; artist = [string]$p.Artist; album = [string]$p.AlbumTitle; measured = $measured; pos = [long]$pos; dur = [long]$dur; playing = $playing; cover = $script:coverId }\n}\nfunction FromWindow {\n  # Ersatz: Fenstertitel der Spotify-App (\"Kuenstler - Titel\"). Pausiert steht dort nur \"Spotify\".\n  $p = Get-Process -Name Spotify -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like '* - *' } | Select-Object -First 1\n  if ($null -eq $p) { return $null }\n  $t = $p.MainWindowTitle; $i = $t.IndexOf(' - ')\n  return [ordered]@{ app = 'Spotify.exe'; title = $t.Substring($i + 3); artist = $t.Substring(0, $i); album = ''; pos = -1; dur = 0; playing = $true }\n}\n$cmdFile = Join-Path $PSScriptRoot 'spotify-cmd.txt'\n$coverFile = Join-Path $PSScriptRoot 'cover.img'\n$script:coverKey = ''\n$script:coverId = 0\ntry { $null = [Windows.Storage.Streams.IRandomAccessStreamWithContentType,Windows.Storage.Streams,ContentType=WindowsRuntime] } catch {}\nfunction Select-Player($manager) {\n  $current = $manager.GetCurrentSession()\n  if ($null -ne $current -and $current.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing') { return $current }\n  $fallback = $current\n  foreach ($session in $manager.GetSessions()) {\n    if ($session.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing') { return $session }\n    if ($null -eq $fallback) { $fallback = $session }\n  }\n  return $fallback\n}\nfunction Do-Command($cmd) {\n  if ($cmd -cmatch '^party-(open|link):([A-Za-z0-9]{22})$') {\n    $target='spotify:track:'+$Matches[2]\n    if ($Matches[1] -eq 'open') { $target+=':play' }\n    try {\n      $request = New-Object System.Diagnostics.ProcessStartInfo\n      $request.FileName = $target\n      $request.UseShellExecute = $true\n      $null = [System.Diagnostics.Process]::Start($request)\n    } catch { [Console]::Error.WriteLine('Spotify URI unavailable') }\n    return\n  }\n  if ($cmd -match '^party-(play|pause|seek):([0-9]{1,8})$') {\n    $action=$Matches[1]\n    $ticks=[long]$Matches[2]*10000\n    try {\n      foreach ($session in $mgr.GetSessions()) {\n        if ($session.SourceAppUserModelId -notlike '*Spotify*') { continue }\n        if ($action -eq 'play') { $null = Await ($session.TryPlayAsync()) ([bool]) }\n        elseif ($action -eq 'pause') { $null = Await ($session.TryPauseAsync()) ([bool]) }\n        elseif ($session.GetPlaybackInfo().Controls.IsPlaybackPositionEnabled) { $null = Await ($session.TryChangePlaybackPositionAsync($ticks)) ([bool]) }\n        break\n      }\n    } catch { [Console]::Error.WriteLine($_) }\n    return\n  }\n  if ($cmd -eq 'spotifypause') {\n    try { foreach ($session in $mgr.GetSessions()) { if ($session.SourceAppUserModelId -like '*Spotify*' -and $session.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing') { $null = Await ($session.TryPauseAsync()) ([bool]) } } } catch { [Console]::Error.WriteLine($_) }\n    return\n  }\n  $done = $false\n  try {\n    if ($null -ne $mgr) {\n      $s = Select-Player $mgr\n      if ($null -ne $s) {\n        if ($cmd -eq 'next') { $done = Await ($s.TrySkipNextAsync()) ([bool]) }\n        elseif ($cmd -eq 'previous') { $done = Await ($s.TrySkipPreviousAsync()) ([bool]) }\n        elseif ($cmd -eq 'pause') { $done = Await ($s.TryPauseAsync()) ([bool]) }\n        elseif ($cmd -eq 'playpause') { $done = Await ($s.TryTogglePlayPauseAsync()) ([bool]) }\n      }\n    }\n  } catch { [Console]::Error.WriteLine('befehl fehlgeschlagen: ' + $_) }\n  if (-not $done) {\n    # Ersatz: Medientaste druecken (176 = naechster, 177 = vorheriger, 179 = Play/Pause)\n    $key = 0\n    if ($cmd -eq 'next') { $key = 176 } elseif ($cmd -eq 'previous') { $key = 177 } elseif ($cmd -eq 'playpause') { $key = 179 }\n    if ($key -ne 0) { try { (New-Object -ComObject WScript.Shell).SendKeys([string][char]$key) } catch {} }\n  }\n}\nwhile ($true) {\n  $o = $null\n  try {\n    if ($null -ne $mgr) {\n      $active = Select-Player $mgr\n      if ($null -ne $active) { $o = FromSession $active }\n    }\n    if ($null -eq $o) { $o = FromWindow }\n  } catch { [Console]::Error.WriteLine('fehler: ' + $_) }\n  if ($null -eq $o) { Out-Line '{}' } else { Out-Line ($o | ConvertTo-Json -Compress) }\n  for ($w = 0; $w -lt 5; $w++) {\n    if (Test-Path -LiteralPath $cmdFile) {\n      $cmd = ''\n      try { $cmd = (Get-Content -LiteralPath $cmdFile -Raw).Trim(); Remove-Item -LiteralPath $cmdFile -Force } catch {}\n      Do-Command $cmd\n      break\n    }\n    Start-Sleep -Milliseconds 100\n  }\n}\n";
 
    private LocalMedia() {
    }
@@ -47,7 +48,7 @@ public final class LocalMedia {
    }
 
    public static Status status() {
-      return WINDOWS ? status : LocalMedia.Status.UNSUPPORTED;
+      return supported() ? status : LocalMedia.Status.UNSUPPORTED;
    }
 
    public static String app() {
@@ -58,7 +59,34 @@ public final class LocalMedia {
       return lastError;
    }
 
+   public static boolean supported() { return WINDOWS || DesktopMedia.MAC || DesktopMedia.LINUX; }
+
+   static void desktopError(String message) {
+      lastError = message;
+      status = Status.FAILED;
+   }
+
+   static void desktop(DesktopMedia.Track t, String error) {
+      if (!SpotifyClient.autoMode()) return;
+      if (t == null) {
+         handle("{}");
+         if (error != null) desktopError(error);
+         return;
+      }
+      JsonObject o = new JsonObject();
+      o.addProperty("title",t.title());
+      o.addProperty("artist",t.artist());
+      o.addProperty("album",t.album());
+      o.addProperty("app",t.id().replace("org.mpris.MediaPlayer2.",""));
+      o.addProperty("playing",t.playing());
+      o.addProperty("pos",t.position());
+      o.addProperty("dur",t.duration());
+      lastError = "";
+      handle(o.toString());
+   }
+
    static void ensureRunning() {
+      if (!WINDOWS) { DesktopMedia.start(); return; }
       if (WINDOWS) {
          Process p = proc;
          if (p == null || !p.isAlive()) {
@@ -70,6 +98,7 @@ public final class LocalMedia {
    }
 
    public static void command(String cmd) {
+      if (!WINDOWS) { DesktopMedia.command(cmd); return; }
       try {
          Path f = Storage.dir().resolve("spotify-cmd.txt");
          Files.writeString(f, cmd, StandardCharsets.UTF_8);
@@ -80,6 +109,7 @@ public final class LocalMedia {
    }
 
    public static void stop() {
+      if (!WINDOWS) DesktopMedia.stop();
       Process p = proc;
       proc = null;
       if (p != null) {
@@ -99,7 +129,7 @@ public final class LocalMedia {
       try {
          Path script = Storage.dir().resolve("spotify-helper.ps1");
          Files.createDirectories(script.getParent());
-         Files.writeString(script, "\ufeff$ErrorActionPreference = 'Stop'\n[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false\nfunction Out-Line($l) { try { [Console]::Out.WriteLine($l); [Console]::Out.Flush() } catch { exit } }\n$mgr = $null\ntry {\n  Add-Type -AssemblyName System.Runtime.WindowsRuntime\n  $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]\n  function Await($op, $type) { $t = $asTask.MakeGenericMethod($type).Invoke($null, @($op)); $null = $t.Wait(-1); $t.Result }\n  $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager,Windows.Media.Control,ContentType=WindowsRuntime]\n  $null = [Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties,Windows.Media.Control,ContentType=WindowsRuntime]\n  $mgr = Await ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])\n  [Console]::Error.WriteLine('mediensteuerung ok')\n} catch { [Console]::Error.WriteLine('mediensteuerung fehlt: ' + $_) }\nfunction FromSession($s) {\n  $p = Await ($s.TryGetMediaPropertiesAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionMediaProperties])\n  if ($null -eq $p -or [string]::IsNullOrEmpty($p.Title)) { return $null }\n  $tl = $s.GetTimelineProperties()\n  $playing = ($s.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing')\n  $pos = $tl.Position.TotalMilliseconds\n  $dur = $tl.EndTime.TotalMilliseconds\n  if ($dur -le 0) { $pos = -1 }\n  elseif ($playing) {\n    $d = ([DateTimeOffset]::Now - $tl.LastUpdatedTime).TotalMilliseconds\n    if ($d -gt 0 -and $d -lt $dur) { $pos += $d }\n  }\n  # Albumcover einmal pro Song als Datei ablegen\n  $key = [string]$p.Title + '|' + [string]$p.Artist\n  if ($key -ne $script:coverKey) {\n    $script:coverKey = $key\n    try {\n      if ($null -ne $p.Thumbnail) {\n        $rs = Await ($p.Thumbnail.OpenReadAsync()) ([Windows.Storage.Streams.IRandomAccessStreamWithContentType])\n        $ns = [System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($rs)\n        $fs = [System.IO.File]::Create($coverFile)\n        $ns.CopyTo($fs); $fs.Close(); $ns.Close()\n        $script:coverId++\n      } else { $script:coverId = -[Math]::Abs($script:coverId) - 1 }\n    } catch { $script:coverId = -[Math]::Abs($script:coverId) - 1 }\n  }\n  return [ordered]@{ app = [string]$s.SourceAppUserModelId; title = [string]$p.Title; artist = [string]$p.Artist; album = [string]$p.AlbumTitle; pos = [long]$pos; dur = [long]$dur; playing = $playing; cover = $script:coverId }\n}\nfunction FromWindow {\n  # Ersatz: Fenstertitel der Spotify-App (\"Kuenstler - Titel\"). Pausiert steht dort nur \"Spotify\".\n  $p = Get-Process -Name Spotify -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -like '* - *' } | Select-Object -First 1\n  if ($null -eq $p) { return $null }\n  $t = $p.MainWindowTitle; $i = $t.IndexOf(' - ')\n  return [ordered]@{ app = 'Spotify.exe'; title = $t.Substring($i + 3); artist = $t.Substring(0, $i); album = ''; pos = -1; dur = 0; playing = $true }\n}\n$cmdFile = Join-Path $PSScriptRoot 'spotify-cmd.txt'\n$coverFile = Join-Path $PSScriptRoot 'cover.img'\n$script:coverKey = ''\n$script:coverId = 0\ntry { $null = [Windows.Storage.Streams.IRandomAccessStreamWithContentType,Windows.Storage.Streams,ContentType=WindowsRuntime] } catch {}\nfunction Do-Command($cmd) {\n  if ($cmd -eq 'spotifypause') {\n    try { foreach ($session in $mgr.GetSessions()) { if ($session.SourceAppUserModelId -like '*Spotify*' -and $session.GetPlaybackInfo().PlaybackStatus.ToString() -eq 'Playing') { $null = Await ($session.TryPauseAsync()) ([bool]) } } } catch { [Console]::Error.WriteLine($_) }\n    return\n  }\n  $done = $false\n  try {\n    if ($null -ne $mgr) {\n      $s = $null\n      foreach ($x in $mgr.GetSessions()) { if ($x.SourceAppUserModelId -like '*Spotify*') { $s = $x; break } }\n      if ($null -eq $s) { $s = $mgr.GetCurrentSession() }\n      if ($null -ne $s) {\n        if ($cmd -eq 'next') { $done = Await ($s.TrySkipNextAsync()) ([bool]) }\n        elseif ($cmd -eq 'previous') { $done = Await ($s.TrySkipPreviousAsync()) ([bool]) }\n        elseif ($cmd -eq 'playpause') { $done = Await ($s.TryTogglePlayPauseAsync()) ([bool]) }\n      }\n    }\n  } catch { [Console]::Error.WriteLine('befehl fehlgeschlagen: ' + $_) }\n  if (-not $done) {\n    # Ersatz: Medientaste druecken (176 = naechster, 177 = vorheriger, 179 = Play/Pause)\n    $key = 0\n    if ($cmd -eq 'next') { $key = 176 } elseif ($cmd -eq 'previous') { $key = 177 } elseif ($cmd -eq 'playpause') { $key = 179 }\n    if ($key -ne 0) { try { (New-Object -ComObject WScript.Shell).SendKeys([string][char]$key) } catch {} }\n  }\n}\nwhile ($true) {\n  $o = $null\n  try {\n    if ($null -ne $mgr) {\n      foreach ($x in $mgr.GetSessions()) { if ($x.SourceAppUserModelId -like '*Spotify*') { $o = FromSession $x; break } }\n    }\n    if ($null -eq $o) { $o = FromWindow }\n    if ($null -eq $o -and $null -ne $mgr) { $c = $mgr.GetCurrentSession(); if ($null -ne $c) { $o = FromSession $c } }\n  } catch { [Console]::Error.WriteLine('fehler: ' + $_) }\n  if ($null -eq $o) { Out-Line '{}' } else { Out-Line ($o | ConvertTo-Json -Compress) }\n  for ($w = 0; $w -lt 5; $w++) {\n    if (Test-Path -LiteralPath $cmdFile) {\n      $cmd = ''\n      try { $cmd = (Get-Content -LiteralPath $cmdFile -Raw).Trim(); Remove-Item -LiteralPath $cmdFile -Force } catch {}\n      Do-Command $cmd\n      break\n    }\n    Start-Sleep -Milliseconds 100\n  }\n}\n", StandardCharsets.UTF_8);
+         Files.writeString(script, "\ufeff" + SCRIPT, StandardCharsets.UTF_8);
          Files.deleteIfExists(Storage.dir().resolve("spotify-cmd.txt"));
          log = Storage.dir().resolve("spotify-helper.log");
          logLines = 0;
@@ -228,18 +258,23 @@ public final class LocalMedia {
                boolean playing = o.has("playing") && o.get("playing").getAsBoolean();
                String id = title + "|" + artist;
                long nowMs = System.currentTimeMillis();
+               partyAlbum=str(o,"album");
                exactTime = pos >= 0L;
-               if (pos < 0L) {
-                  if (!id.equals(ownId)) {
-                     ownId = id;
-                     ownStart = nowMs;
-                  } else if (pausedSince > 0L) {
-                     ownStart += nowMs - pausedSince;
-                  }
-
+               if(playing && exactTime && o.has("measured"))
+                  pos += Math.clamp(nowMs-o.get("measured").getAsLong(),0L,2000L);
+               if (!id.equals(ownId)) {
+                  ownId = id;
+                  ownStart = nowMs;
                   pausedSince = 0L;
-                  pos = nowMs - ownStart;
                }
+               if (exactTime) {
+                  ownStart = nowMs - pos;
+               } else if (playing && pausedSince > 0L) {
+                  ownStart += nowMs - pausedSince;
+               }
+               if (playing) pausedSince = 0L;
+               else if (pausedSince == 0L || exactTime) pausedSince = nowMs;
+               if (!exactTime) pos = (playing ? nowMs : pausedSince) - ownStart;
 
                if (dur > 0L) {
                   pos = Math.max(0L, Math.min(pos, dur));
@@ -271,6 +306,7 @@ public final class LocalMedia {
 
    private static String prettyApp(String id) {
       String l = id.toLowerCase(Locale.ROOT);
+      if (l.contains("youtube")) return "YouTube Music";
       if (l.contains("spotify")) {
          return "Spotify";
       } else if (l.contains("chrome")) {
@@ -307,7 +343,7 @@ public final class LocalMedia {
       pausedSince = 0L;
       logLines = 0;
       lastCover = 0L;
-      WINDOWS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
+      WINDOWS = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows");
       exactTime = true;
    }
 

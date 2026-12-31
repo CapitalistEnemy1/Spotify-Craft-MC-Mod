@@ -204,7 +204,7 @@ public final class WorldSky {
          float beat = 0.0F;
          float calm = 1.0F;
          if (c.fxSkyMusic && npm.hasTrack() && npm.playing) {
-            long pr = npm.progressNow(c.lyricsOffsetMs);
+            long pr = npm.progressNow(c.lyricsOffsetMs + 120);
             beat = npm.beatPulse(pr);
             int li = npm.lineIndex(pr);
             boolean singing = li >= 0 && pr <= npm.lineEnd(li) + 300L;
@@ -1540,7 +1540,7 @@ public final class WorldSky {
          class_243 pos = pl.method_30950(pt);
          long now = System.currentTimeMillis();
          NowPlaying np = SpotifyClient.now();
-         float beat = np.playing ? np.beatPulse(np.progressNow(c.lyricsOffsetMs)) : 0.0F;
+         float beat = np.playing ? np.beatPulse(np.progressNow(c.lyricsOffsetMs + 120)) : 0.0F;
          int acc = Theme.accent();
          int skyCol = p != null ? aurora1(p) : acc;
          if (c.trail > 0 && SkyTextures.spritesReady()) {
@@ -1615,7 +1615,7 @@ public final class WorldSky {
       int li = -1;
       long prog = 0L;
       if (np.hasTrack() && np.lyricsState == NowPlaying.LyricsState.SYNCED && np.playing) {
-         prog = np.progressNow(c.lyricsOffsetMs + 280);
+         prog = np.progressNow(c.lyricsOffsetMs + 120);
          li = np.lineIndex(prog);
          if (li >= 0 && prog > np.lineEnd(li) + 400L) {
             li = -1;
@@ -1624,7 +1624,9 @@ public final class WorldSky {
 
       double dpp = degPerPx(mc, c);
       if (li != activeIdx || !String.valueOf(np.trackId).equals(activeTrack)) {
-         if (active != null) {
+         if (li >= 0 || !String.valueOf(np.trackId).equals(activeTrack)) {
+            exiting.clear();
+         } else if (active != null) {
             active.exitAt = now;
             exiting.add(active);
          }
@@ -1680,9 +1682,9 @@ public final class WorldSky {
          float k = (float)(Math.toRadians(dpp) * d);
          int space = Gfx.w(" ", Gfx.LYRICS);
          int shadow = Gfx.lerpColor(color, 656916, 0.75F);
-         long startDelay = !exiting.isEmpty() && s.exitAt == 0L ? 420L : 0L;
+         long startDelay = 0L;
          NowPlaying npB = SpotifyClient.now();
-         float beat = c.fxBeatPulse ? npB.beatPulse(npB.progressNow(c.lyricsOffsetMs)) : 0.0F;
+         float beat = c.fxBeatPulse ? npB.beatPulse(npB.progressNow(c.lyricsOffsetMs + 120)) : 0.0F;
          boolean through = c.lyricsUnderground && !skyOpen;
          int glowCol = c.lyricsGlowColor < 0 ? color : LYRIC_COLORS[Math.floorMod(c.lyricsGlowColor, LYRIC_COLORS.length)];
 
@@ -1735,7 +1737,7 @@ public final class WorldSky {
                   if (!on) {
                      lx += (float)(ww + space);
                   } else {
-                     float raw = Anim.since(s.shown[i], 450L);
+                     float raw = Anim.since(s.shown[i], 125L);
                      float e = Anim.outCubic(raw);
                      float a = e * lineA;
                      boolean current = s.exitAt == 0L && i == cur;

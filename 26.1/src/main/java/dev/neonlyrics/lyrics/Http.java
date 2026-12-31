@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 final class Http {
-   static final String UA = "NeonLyricsHUD/1.1 (Minecraft Fabric mod)";
+   static final String UA = "SpotifyCraft/2.1 (Minecraft mod)";
 
    private Http() {
    }
@@ -26,7 +26,7 @@ final class Http {
       HttpURLConnection c = (HttpURLConnection)URI.create(url).toURL().openConnection();
       c.setConnectTimeout(6000);
       c.setReadTimeout(8000);
-      c.setRequestProperty("User-Agent", "NeonLyricsHUD/1.1 (Minecraft Fabric mod)");
+      c.setRequestProperty("User-Agent", "SpotifyCraft/2.1 (Minecraft mod)");
 
       byte[] var3;
       try {
@@ -60,12 +60,12 @@ final class Http {
       return send(method, url, headers, "", "application/json");
    }
 
-   private static Response send(String method, String url, Map<String, String> headers, String body, String contentType) throws Exception {
+   static Response send(String method, String url, Map<String, String> headers, String body, String contentType) throws Exception {
       HttpURLConnection c = (HttpURLConnection)URI.create(url).toURL().openConnection();
       c.setRequestMethod(method);
       c.setConnectTimeout(6000);
       c.setReadTimeout(8000);
-      c.setRequestProperty("User-Agent", "NeonLyricsHUD/1.1 (Minecraft Fabric mod)");
+      c.setRequestProperty("User-Agent", "SpotifyCraft/2.1 (Minecraft mod)");
       c.setRequestProperty("Accept", "application/json");
 
       for(Map.Entry<String, String> h : headers.entrySet()) {

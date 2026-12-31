@@ -47,6 +47,8 @@ public final class Fx {
       }
    }
 
+   public static String readClipboard() { return class_310.method_1551().field_1774.method_1460(); }
+
    public static void clipboard(String s) {
       class_310.method_1551().field_1774.method_1455(s);
    }

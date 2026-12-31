@@ -1,0 +1,7 @@
+accessWidener v2 official
+accessible method net/minecraft/client/renderer/rendertype/RenderType create (Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;
+
+accessible field net/minecraft/client/gui/components/AbstractWidget visible Z
+accessible field net/minecraft/client/MouseHandler xpos D
+accessible field net/minecraft/client/MouseHandler ypos D
+accessible field net/minecraft/client/MouseHandler activeButton Lnet/minecraft/client/input/MouseButtonInfo;

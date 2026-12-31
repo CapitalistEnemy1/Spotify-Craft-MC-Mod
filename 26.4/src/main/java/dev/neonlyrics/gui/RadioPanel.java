@@ -1,5 +1,6 @@
 package dev.neonlyrics.gui;
 
+import dev.neonlyrics.hud.Finish;
 import dev.neonlyrics.hud.Gfx;
 import dev.neonlyrics.hud.Theme;
 import java.util.ArrayList;
@@ -48,6 +49,14 @@ final class RadioPanel {
 
    private void addStation(String var1, String var2, String var3) {
       this.stations.add(new Station(var1, var2, var3));
+   }
+
+   static void partySearch(LyricsScreen ui,String name) {
+      RadioPanel panel=instances.computeIfAbsent(ui,key->new RadioPanel());
+      panel.countryIndex=0;
+      panel.genreIndex=0;
+      panel.query=name;
+      panel.performSearch(name);
    }
 
    static void draw(LyricsScreen var0) {
@@ -206,7 +215,7 @@ final class RadioPanel {
                var1.labels(var9, 32, var8.name, var11 ? "Playing" : null, var1.vw - 69);
                Identifier var13 = var8.favicon != null && !var8.favicon.isBlank() ? RadioModClient.getIcon(var8.favicon) : null;
                var1.gfx.blit(GuiPipeline.TEXTURED, var13 == null ? RadioModClient.FALLBACK_ICON : var13, var10 - 51, var9 + 7, 0.0F, 0.0F, 18, 18, 18, 18);
-               Gfx.center(var1.gfx, var12 ? "★" : "☆", var10 - 17, var9 + 12, var12 ? Theme.accent() : 8826011, 1.0F, false);
+               Gfx.center(var1.gfx, var12 ? "★" : "☆", var10 - 17, var9 + 12, var12 ? Theme.accent() : Finish.surface(8826011), 1.0F, false);
                var1.hit(var1.vx, var9, var1.vw - 32, 32, () -> this.modClient.playStation(var8.name, var8.url, var8.favicon));
                var1.hit(var10 - 32, var9, 32, 32, () -> {
                   this.modClient.toggleFavorite(var8.name, var8.url, var8.favicon);

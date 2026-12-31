@@ -1,0 +1,230 @@
+{
+  "26.1": {
+    "bus.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/bus/8.0.5/bus-8.0.5.jar",
+      "705e24f37752809499a5cd0c7dd31eaabf3d933c5d3b2060168e94e9ef62593a"
+    ],
+    "dist.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/mergetool/2.0.7/mergetool-2.0.7-api.jar",
+      "e78f586e085206e3b5699bf0a8de3ee94c59dd34d8cd5b4033e8c58e5ac9c2ec"
+    ],
+    "eventbus.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/eventbus/7.0.5/eventbus-7.0.5.jar",
+      "529c651f7c5d24f98d82322f169ae17084676ee814df4d9f7f72a53c2f598709"
+    ],
+    "fmlcore.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/fmlcore/26.1-62.0.9/fmlcore-26.1-62.0.9.jar",
+      "af67dbdf1bafb7d7fc78cafe0981d4d3409c4bc39d532505b94ba258318ab2e9"
+    ],
+    "fmlloader.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/fmlloader/26.1-62.0.9/fmlloader-26.1-62.0.9.jar",
+      "9761f5a7d7a62c67693c999815a5ceec01fcec8faa365ffb8c3abc27d351097f"
+    ],
+    "forge-universal.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/forge/26.1-62.0.9/forge-26.1-62.0.9-universal.jar",
+      "91f2d66ed082e3b8e3a470f9e7e362ff4f4c0ef3144b0a47717b514d66d68da8"
+    ],
+    "javafmllanguage.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/javafmllanguage/26.1-62.0.9/javafmllanguage-26.1-62.0.9.jar",
+      "7d2df73fd3ff962cf0e09eb6c4cc69b507fe39baea8550dcfbacda8bfb6f67fe"
+    ],
+    "loader.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/fancymodloader/loader/11.0.15/loader-11.0.15.jar",
+      "dad0947efdfbc1b09f52c7779c86c3660ed6d385fd5c07b3b649332f6f75a429"
+    ],
+    "neo-universal.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.1.0.19-beta/neoforge-26.1.0.19-beta-universal.jar",
+      "cd57bc3ce419023996b0ead6869a6f681810fde802d17efbcb26b9b689362ae6"
+    ]
+  },
+  "26.1.1": {
+    "bus.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/bus/8.0.5/bus-8.0.5.jar",
+      "705e24f37752809499a5cd0c7dd31eaabf3d933c5d3b2060168e94e9ef62593a"
+    ],
+    "dist.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/mergetool/2.0.7/mergetool-2.0.7-api.jar",
+      "e78f586e085206e3b5699bf0a8de3ee94c59dd34d8cd5b4033e8c58e5ac9c2ec"
+    ],
+    "eventbus.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/eventbus/7.0.5/eventbus-7.0.5.jar",
+      "529c651f7c5d24f98d82322f169ae17084676ee814df4d9f7f72a53c2f598709"
+    ],
+    "fmlcore.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/fmlcore/26.1.1-63.0.2/fmlcore-26.1.1-63.0.2.jar",
+      "68fbdc4bdade7a34916543333c4d32f8c06d37bc410292ad5ddeb129dfd27bdf"
+    ],
+    "fmlloader.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/fmlloader/26.1.1-63.0.2/fmlloader-26.1.1-63.0.2.jar",
+      "3b667e2400cd9413aa9c567daa5bff9e3c2403c44ce2048da247ba3caeefeaf5"
+    ],
+    "forge-universal.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/forge/26.1.1-63.0.2/forge-26.1.1-63.0.2-universal.jar",
+      "7673caefc5a05f96ea336e97fdff8873b562c4e13fa9ec2fbb45b63906edc608"
+    ],
+    "javafmllanguage.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/javafmllanguage/26.1.1-63.0.2/javafmllanguage-26.1.1-63.0.2.jar",
+      "a48ec24b05d036b446c4964e593428d71f6b41345477524ae521abd02cd11c69"
+    ],
+    "loader.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/fancymodloader/loader/11.0.15/loader-11.0.15.jar",
+      "dad0947efdfbc1b09f52c7779c86c3660ed6d385fd5c07b3b649332f6f75a429"
+    ],
+    "neo-universal.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.1.1.15-beta/neoforge-26.1.1.15-beta-universal.jar",
+      "27b547078f4cd15fac189bb048931d435f37fd7563126a3fcbe910ad308e4c73"
+    ]
+  },
+  "26.2": {
+    "bus.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/bus/8.0.5/bus-8.0.5.jar",
+      "705e24f37752809499a5cd0c7dd31eaabf3d933c5d3b2060168e94e9ef62593a"
+    ],
+    "dist.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/mergetool/2.0.7/mergetool-2.0.7-api.jar",
+      "e78f586e085206e3b5699bf0a8de3ee94c59dd34d8cd5b4033e8c58e5ac9c2ec"
+    ],
+    "eventbus.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/eventbus/7.0.5/eventbus-7.0.5.jar",
+      "529c651f7c5d24f98d82322f169ae17084676ee814df4d9f7f72a53c2f598709"
+    ],
+    "fmlcore.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/fmlcore/26.2-65.1.10/fmlcore-26.2-65.1.10.jar",
+      "8585b57c9c8101ae6c85c9b38f506d8bd4f6a50f20fecb9beb7e07254d326308"
+    ],
+    "fmlloader.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/fmlloader/26.2-65.1.10/fmlloader-26.2-65.1.10.jar",
+      "80fb0f6e89d50cbb34f33da1f91dd94f8cf7f0285392a61c8e3e57d60a9c5b74"
+    ],
+    "forge-universal.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/forge/26.2-65.1.10/forge-26.2-65.1.10-universal.jar",
+      "bf766137b62153e0d3129d56318d2ce4f4ddbf1f6a928073e2008b472dd0cdd8"
+    ],
+    "javafmllanguage.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/javafmllanguage/26.2-65.1.10/javafmllanguage-26.2-65.1.10.jar",
+      "b7ca1ce6a4b333f5531604933165d7b86a34c55ca1b3836b976e104f1429d8f0"
+    ],
+    "loader.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/fancymodloader/loader/11.0.15/loader-11.0.15.jar",
+      "dad0947efdfbc1b09f52c7779c86c3660ed6d385fd5c07b3b649332f6f75a429"
+    ],
+    "neo-universal.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.2.0.95/neoforge-26.2.0.95-universal.jar",
+      "6f8527ba7d83c2e3d41bd5dbf950f0779e232e8eb613bc04f671926e4b37e481"
+    ]
+  },
+  "26.3": {
+    "bus.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/bus/8.0.5/bus-8.0.5.jar",
+      "705e24f37752809499a5cd0c7dd31eaabf3d933c5d3b2060168e94e9ef62593a"
+    ],
+    "dist.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/mergetool/2.0.7/mergetool-2.0.7-api.jar",
+      "e78f586e085206e3b5699bf0a8de3ee94c59dd34d8cd5b4033e8c58e5ac9c2ec"
+    ],
+    "eventbus.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/eventbus/7.0.5/eventbus-7.0.5.jar",
+      "529c651f7c5d24f98d82322f169ae17084676ee814df4d9f7f72a53c2f598709"
+    ],
+    "fmlcore.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/fmlcore/26.3-66.1.13/fmlcore-26.3-66.1.13.jar",
+      "504605ea6025eca7716e50b2d2d4089510faac9bbf93fd0f0f2b2fda4ba0e037"
+    ],
+    "fmlloader.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/fmlloader/26.3-66.1.13/fmlloader-26.3-66.1.13.jar",
+      "a9ab94c529ec4871f6921983a016951ea56bbb239461086730f31fe16924a85f"
+    ],
+    "forge-universal.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/forge/26.3-66.1.13/forge-26.3-66.1.13-universal.jar",
+      "11f01dabd759eaab02b05b49e901c3dc1c92e57f2021fb0956e32674118d299f"
+    ],
+    "javafmllanguage.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/javafmllanguage/26.3-66.1.13/javafmllanguage-26.3-66.1.13.jar",
+      "1f872eb9afc3ec575d1bd148e7ef3a0ed59647cec2783503a2ac95f566abdf6e"
+    ],
+    "loader.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/fancymodloader/loader/11.0.15/loader-11.0.15.jar",
+      "dad0947efdfbc1b09f52c7779c86c3660ed6d385fd5c07b3b649332f6f75a429"
+    ],
+    "neo-universal.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.3.0.119/neoforge-26.3.0.119-universal.jar",
+      "855cf47e39d09415d7212f4043c2ade2f2d7104615643f098b4cbb28d20a7fe1"
+    ]
+  },
+  "26.4": {
+    "bus.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/bus/8.0.5/bus-8.0.5.jar",
+      "705e24f37752809499a5cd0c7dd31eaabf3d933c5d3b2060168e94e9ef62593a"
+    ],
+    "dist.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/mergetool/2.0.7/mergetool-2.0.7-api.jar",
+      "e78f586e085206e3b5699bf0a8de3ee94c59dd34d8cd5b4033e8c58e5ac9c2ec"
+    ],
+    "eventbus.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/eventbus/7.0.5/eventbus-7.0.5.jar",
+      "529c651f7c5d24f98d82322f169ae17084676ee814df4d9f7f72a53c2f598709"
+    ],
+    "fmlcore.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/fmlcore/26.4-67.0.8/fmlcore-26.4-67.0.8.jar",
+      "1701ada889f5562e00f267880667d529f0a13dbc973c43910300634e26dacabe"
+    ],
+    "fmlloader.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/fmlloader/26.4-67.0.8/fmlloader-26.4-67.0.8.jar",
+      "d4356c92e2d944bf28cc98e663ec4ecd449b903053865529c41c42ac3adf8b0f"
+    ],
+    "forge-universal.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/forge/26.4-67.0.8/forge-26.4-67.0.8-universal.jar",
+      "72cd7458580e3c0daf6f0017ee7993d661041120b17932a661fe7c391f3609af"
+    ],
+    "javafmllanguage.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/javafmllanguage/26.4-67.0.8/javafmllanguage-26.4-67.0.8.jar",
+      "bfb70831a004f908db55a83957071703576a6ffe133bd2bcce7599080b2e3e6d"
+    ],
+    "loader.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/fancymodloader/loader/11.0.15/loader-11.0.15.jar",
+      "dad0947efdfbc1b09f52c7779c86c3660ed6d385fd5c07b3b649332f6f75a429"
+    ],
+    "neo-universal.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.0.34-beta/neoforge-26.4.0.34-beta-universal.jar",
+      "dfcf736794469672aca3d37a158cd44ceb7d8f040cbce80b07944ed84655b185"
+    ]
+  },
+  "26.4.1": {
+    "bus.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/bus/8.0.5/bus-8.0.5.jar",
+      "705e24f37752809499a5cd0c7dd31eaabf3d933c5d3b2060168e94e9ef62593a"
+    ],
+    "dist.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/mergetool/2.0.7/mergetool-2.0.7-api.jar",
+      "e78f586e085206e3b5699bf0a8de3ee94c59dd34d8cd5b4033e8c58e5ac9c2ec"
+    ],
+    "eventbus.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/eventbus/7.0.5/eventbus-7.0.5.jar",
+      "529c651f7c5d24f98d82322f169ae17084676ee814df4d9f7f72a53c2f598709"
+    ],
+    "fmlcore.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/fmlcore/26.4.1-68.0.1/fmlcore-26.4.1-68.0.1.jar",
+      "dbad9be6a27a6221e6155fdbf51104430a060c78e5d2987a71e4821b824a7692"
+    ],
+    "fmlloader.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/fmlloader/26.4.1-68.0.1/fmlloader-26.4.1-68.0.1.jar",
+      "4db5b33185556d2ba956e4181cc2db6126ad2dd37be1df4929598016559675c6"
+    ],
+    "forge-universal.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/forge/26.4.1-68.0.1/forge-26.4.1-68.0.1-universal.jar",
+      "f2b44ddc8e496d65c9f6e7f5795972821ea2df29e4439b577bc99be6bb13a1d9"
+    ],
+    "javafmllanguage.jar": [
+      "https://maven.minecraftforge.net/net/minecraftforge/javafmllanguage/26.4.1-68.0.1/javafmllanguage-26.4.1-68.0.1.jar",
+      "9fd53b1be8c46d58a8d475724d9422fa3ac8e504a1c93f433a3547d5ea0a7eb4"
+    ],
+    "loader.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/fancymodloader/loader/11.0.15/loader-11.0.15.jar",
+      "dad0947efdfbc1b09f52c7779c86c3660ed6d385fd5c07b3b649332f6f75a429"
+    ],
+    "neo-universal.jar": [
+      "https://maven.neoforged.net/releases/net/neoforged/neoforge/26.4.1.3-beta/neoforge-26.4.1.3-beta-universal.jar",
+      "d0c73188d205ca465ebd19ecae82323d96a2c9dc0deba8f8cb9aaa6e7a88d61f"
+    ]
+  }
+}

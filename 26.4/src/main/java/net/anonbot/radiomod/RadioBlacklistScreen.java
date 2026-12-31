@@ -61,6 +61,22 @@ public class RadioBlacklistScreen extends Screen {
 
    }
 
+   @Override
+   public void extractBackground(GuiGraphicsExtractor g) {
+      int w=this.width, h=this.height;
+      int accent=dev.neonlyrics.hud.Finish.tint();
+      int surface=dev.neonlyrics.hud.Gfx.lerpColor(0x07090f,accent,.105F);
+      dev.neonlyrics.hud.Gfx.rect(g,0,0,w,h,0x030509,.76F);
+      if(w<80 || h<64) return;
+      dev.neonlyrics.hud.Gfx.aaRound(g,5,3,w-10,h-6,10,accent,.42F);
+      dev.neonlyrics.hud.Gfx.aaRound(g,6,4,w-12,h-8,9,surface,.98F);
+      dev.neonlyrics.hud.Gfx.aaRound(g,w/2F-20,5,40,2,1,accent,.95F);
+      for(int j=-2;j<=2;j++) {
+         int height=11-3*Math.abs(j);
+         dev.neonlyrics.hud.Gfx.aaRound(g,22+j*3,16-height*.5F,2,height,1,accent,.93F);
+      }
+   }
+
    public void extractRenderState(GuiGraphicsExtractor var1, int var2, int var3, float var4) {
       ActiveTextCollector var5 = var1.textRenderer();
       var5.accept((this.width - this.font.width(this.title.getString())) / 2, 10, this.title);

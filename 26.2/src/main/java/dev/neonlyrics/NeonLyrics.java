@@ -42,6 +42,7 @@ public final class NeonLyrics implements ClientModInitializer {
    public static KeyMapping keySkip;
    public static KeyMapping keyPrev;
    public static KeyMapping keyPause;
+   public static KeyMapping keyEmote;
    public static KeyMapping keyLyrics;
    public static KeyMapping keySync;
    public static KeyMapping keyFav;
@@ -72,6 +73,7 @@ public final class NeonLyrics implements ClientModInitializer {
       keyProfile = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.neonlyrics.profile", Type.KEYSYM, 297, cat));
       keySync = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.neonlyrics.sync", Type.KEYSYM, InputConstants.UNKNOWN.getValue(), cat));
       keyLyrics = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.neonlyrics.lyrics", Type.KEYSYM, InputConstants.UNKNOWN.getValue(), cat));
+      keyEmote = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.neonlyrics.emote", Type.KEYSYM, InputConstants.UNKNOWN.getValue(), cat));
       HudElementRegistry.addFirst(Identifier.fromNamespaceAndPath("neonlyrics", "sky"), SkyRenderer::render);
       HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("neonlyrics", "island"), Island::render);
       HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, GlassHotbar::wrap);
@@ -91,8 +93,10 @@ public final class NeonLyrics implements ClientModInitializer {
 
    private void tick(Minecraft mc) {
       {
+         dev.neonlyrics.lyrics.Listening.tick();
          AutoPerf.tick(mc);
          PhoneMenu.tick(mc);
+         dev.neonlyrics.hud.Studio.tick(mc);
          DeathFx.tick(mc);
          SkyRenderer.tick(mc);
 

@@ -63,6 +63,12 @@ final class SettingsIO {
       JsonObject var1 = (JsonObject)JSON.fromJson(var0, JsonObject.class);
       if (var1 != null && (new JsonPrimitive("SpotifyCraft/1")).equals(var1.get("format"))) {
          JsonObject var2 = var1.getAsJsonObject("settings");
+         // Accept backups from the release with independent space toggles.
+         JsonPrimitive enabled = new JsonPrimitive(true);
+         if (enabled.equals(var2.get("spaceBackground")) || enabled.equals(var2.get("spaceBanner"))) {
+            var2.addProperty("palette", dev.neonlyrics.hud.Finish.STARLIGHT);
+            var2.addProperty("rgbAccent", false);
+         }
          LinkedHashMap var3 = new LinkedHashMap();
 
          for(Field var5 : fields) {

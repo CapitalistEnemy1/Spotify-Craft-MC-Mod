@@ -46,6 +46,16 @@ public final class Island {
       {
          class_310 mc = class_310.method_1551();
          Config c = NeonLyrics.cfg();
+         if (!mc.field_1690.field_1842 && mc.field_1724 != null) {
+            var members=dev.neonlyrics.gui.PartyPanel.roster();
+            for(int index=0;index<members.size();index++){
+               int x=6+20*(index%4), y=6+20*(index/4);
+               Gfx.aaRound(g,x-2,y-2,20,20,3,0x06100f,.87f);
+               Gfx.aaRound(g,x-1,y-1,18,18,2,index==0?Theme.accent():0x96acaa,.96f);
+               int[] pixels=dev.neonlyrics.gui.PartyPanel.pixels(members.get(index));
+               for(int k=0;k<64;k++)Gfx.rect(g,x+k%8*2,y+k/8*2,2,2,pixels[k],1f);
+            }
+         }
          if (!mc.field_1690.field_1842 && mc.field_1724 != null && c.islandEnabled) {
             if (!(mc.field_1755 instanceof LyricsScreen)) {
                AutoPerf.begin();
@@ -342,7 +352,8 @@ public final class Island {
    }
 
    private static void renderIsland(class_332 var0, class_310 var1, Config var2) {
-      IslandCard.render(var0, var1, var2);
+      if (var2.islandBig) renderIslandOld(var0, var1, var2);
+      else IslandCard.render(var0, var1, var2);
    }
 
    private static final class Spring {

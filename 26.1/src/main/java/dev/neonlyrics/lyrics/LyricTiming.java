@@ -147,7 +147,7 @@ public final class LyricTiming {
                   grid = perWord < bestBeat / (double)2.0F * (double)0.75F ? bestBeat / (double)4.0F : bestBeat / (double)2.0F;
                }
 
-               long prev = start - 1L;
+               long prev = start - 40L;
 
                for(int k = 0; k < words.length; ++k) {
                   double t = (double)start + acc / (double)total * dur;

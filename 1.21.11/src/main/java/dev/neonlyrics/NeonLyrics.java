@@ -90,6 +90,7 @@ public final class NeonLyrics implements ClientModInitializer {
 
    private void tick(class_310 mc) {
       {
+         dev.neonlyrics.lyrics.Listening.tick();
          AutoPerf.tick(mc);
          PhoneMenu.tick(mc);
          DeathFx.tick(mc);

@@ -196,7 +196,8 @@ public final class DeathFx {
    public static void tick(Minecraft mc) {
       Config c = NeonLyrics.cfg();
       if (mc.level != null && mc.player != null) {
-         if (c.deathFx <= 0) {
+         if (c.deathFx <= 0 && !dev.neonlyrics.hud.Studio.combat()) {
+            HITS.clear();
             ACTIVE.clear();
             TRIGGERED.clear();
          } else {
@@ -211,7 +212,8 @@ public final class DeathFx {
                } else if (!TRIGGERED.contains(id)) {
                   TRIGGERED.add(id);
                   if (p != mc.player && !(p.distanceToSqr(mc.player) > (double)6400.0F) && (c.deathOthers || killedByMe(id))) {
-                     spawn(mc, p, false, false);
+                     if (killedByMe(id) && (p.getKillCredit() == null || p.getKillCredit() == mc.player)) dev.neonlyrics.hud.Studio.kill();
+                     if (c.deathFx > 0) spawn(mc, p, false, false);
                   }
                }
             }
@@ -221,6 +223,7 @@ public final class DeathFx {
             HITS.values().removeIf((at) -> now - at > 12000L);
          }
       } else {
+         HITS.clear();
          ACTIVE.clear();
          TRIGGERED.clear();
       }
